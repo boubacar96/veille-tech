@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -29,12 +29,16 @@ def main() -> int:
         return 1
     state = load(DATA / "state.json", {})
     since = datetime.fromisoformat(state["last_run"]) if state.get("last_run") else None
-    alerts, others = split_alerts(fresh(items, since, now))
+    seen = {link: day for link, day in state.get("seen", {}).items()
+            if datetime.fromisoformat(day) > now - timedelta(days=10)}
+    new_items = fresh(items, since, now, seen=set(seen))
+    seen.update({it.link: now.isoformat(timespec="seconds") for it in new_items})
+    alerts, others = split_alerts(new_items)
     digest = summarize(alerts, others, gemini_ask)
     digest.update(date=today.isoformat(), generated_at=now.isoformat(timespec="seconds"),
                   tip=pick_tip(load(ROOT / "config" / "tips.json"), today), failed_sources=failed)
     write_digest(DATA, digest)
-    (DATA / "state.json").write_text(json.dumps({"last_run": now.isoformat(timespec="seconds")}), encoding="utf-8")
+    (DATA / "state.json").write_text(json.dumps({"last_run": now.isoformat(timespec="seconds"), "seen": seen}), encoding="utf-8")
     print(f"Résumé du {today} : {len(digest['alerts'])} alerte(s), {len(failed)} source(s) en panne.")
     return 0
 

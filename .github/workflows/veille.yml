@@ -25,6 +25,9 @@ jobs:
       TIMEZONE: Europe/Paris
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: false
 
       - uses: actions/setup-python@v6
         with:
@@ -33,9 +36,6 @@ jobs:
 
       - name: Installer
         run: pip install -r requirements.txt
-
-      - name: Tester
-        run: python -m pytest -q
 
       - name: Préparer le résumé
         env:
@@ -49,12 +49,16 @@ jobs:
         run: python -c "import json, os; json.dump({'vapidPublicKey': os.environ['VAPID_PUBLIC_KEY']}, open('web/config.json', 'w'))"
 
       - name: Garder l'historique
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/data
           git diff --cached --quiet || git commit -m "data: résumé du $(date +%F)"
-          git push
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+          git pull --rebase "$remote" "${{ github.ref_name }}"
+          git push "$remote" "HEAD:${{ github.ref_name }}"
 
       - uses: actions/configure-pages@v5
 

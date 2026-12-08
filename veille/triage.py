@@ -6,9 +6,14 @@ PRODUCTS = ("windows", "microsoft", "office", "exchange", "chrome", "edge", "fir
             "fortinet", "cisco", "palo alto", "ivanti", "sonicwall", "citrix", "vpn", "firewall")
 
 
-def fresh(items: list[Item], since: datetime | None, now: datetime) -> list[Item]:
-    since = since or now - timedelta(hours=36)
-    kept, links, titles = [], set(), set()
+LOOKBACK = timedelta(hours=24)
+
+
+def fresh(items: list[Item], since: datetime | None, now: datetime, seen=frozenset()) -> list[Item]:
+    # Look back past the last run so a source down yesterday, or a late item, is not lost;
+    # links already shown or considered are skipped.
+    since = since - LOOKBACK if since else now - timedelta(hours=36)
+    kept, links, titles = [], set(seen), set()
     for it in sorted((i for i in items if i.published), key=lambda i: i.published, reverse=True):
         # KEV is dated to the day only: compare by date.
         newer = it.published.date() >= since.date() if it.kind == "kev" else it.published > since

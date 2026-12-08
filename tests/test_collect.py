@@ -28,3 +28,9 @@ def test_parse_kev():
     [item] = parse_kev(raw, {**SRC, "kind": "kev"})
     assert item.title == "CVE-2026-0001 — Microsoft Windows"
     assert item.link == "https://nvd.nist.gov/vuln/detail/CVE-2026-0001"
+
+
+def test_clean_unescapes_once_and_keeps_comparisons():
+    from veille.collect import clean
+    assert clean("a &lt; b and c &gt; d") == "a < b and c > d"
+    assert clean("&amp;lt;img&amp;gt;") == "&lt;img&gt;"

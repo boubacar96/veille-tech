@@ -42,3 +42,9 @@ def test_generated_keys_work_with_pywebpush():
     private, public = generate()
     assert Vapid01.from_string(private).private_key is not None
     assert len(public) == 87
+
+
+def test_send_keeps_notification_while_phone_sleeps():
+    calls = []
+    send("T", "B", SUB, "key", sender=lambda **kw: calls.append(kw))
+    assert calls[0]["ttl"] == 12 * 3600

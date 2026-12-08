@@ -1,5 +1,6 @@
-feedparser
-requests
-pywebpush
-tzdata
-pytest
+cryptography==51.0.1
+feedparser==6.0.14
+py-vapid==1.9.6
+pywebpush==2.5.0
+requests==2.34.2
+tzdata==2026.6

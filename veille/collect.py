@@ -12,7 +12,7 @@ from veille.models import Item
 
 
 def clean(text: str) -> str:
-    text = re.sub(r"<[^>]*>", " ", unescape(text or ""))
+    text = re.sub(r"<[^>]*>", " ", text or "")
     return " ".join(unescape(text).split())
 
 

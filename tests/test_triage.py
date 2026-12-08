@@ -27,7 +27,7 @@ def test_duplicates_removed():
 
 def test_newest_first_and_since():
     since = NOW - timedelta(hours=10)
-    kept = fresh([item("old", "https://o", 12), item("x", "https://x", 5), item("y", "https://y", 1)], since, NOW)
+    kept = fresh([item("old", "https://o", 40), item("x", "https://x", 5), item("y", "https://y", 1)], since, NOW)
     assert [i.title for i in kept] == ["y", "x"]
 
 
@@ -44,3 +44,14 @@ def test_alert_rules():
     d = item("Windows", "https://4")
     alerts, rest = split_alerts([a, b, c, d])
     assert alerts == [a, b] and rest == [c, d]
+
+
+def test_source_down_one_day_items_recovered():
+    since = NOW - timedelta(hours=24)
+    late = item("late", "https://late", 30)
+    assert fresh([late], since, NOW, seen=set()) == [late]
+
+
+def test_seen_links_excluded():
+    since = NOW - timedelta(hours=24)
+    assert fresh([item("a", "https://a", 2)], since, NOW, seen={"https://a"}) == []

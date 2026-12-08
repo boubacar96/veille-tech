@@ -17,6 +17,8 @@ def send(title: str, body: str, subscription_json: str, private_key: str, sender
         sender(subscription_info=json.loads(subscription_json),
                data=json.dumps({"title": title, "body": body}, ensure_ascii=False),
                vapid_private_key=private_key,
+               ttl=12 * 3600,
+               headers={"Urgency": "high"},
                vapid_claims={"sub": os.environ.get("VAPID_SUBJECT", "https://github.com")})
         return True
     except WebPushException as error:
