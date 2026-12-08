@@ -80,3 +80,15 @@ test("queue adopt other server drops", async () => {
   await reloaded.load();
   expect(reloaded.owner).toBe("https://autre.example.org");
 });
+
+test("queue clear forgets the gestures but keeps the server", async () => {
+  const storage = memory();
+  const queue = new Queue(storage);
+  await queue.adopt("https://veille.example.org");
+  await queue.push(op("read", true, "2026-12-08T10:00:00Z"));
+  await queue.clear();
+  const reloaded = new Queue(storage);
+  await reloaded.load();
+  expect(reloaded.ops).toEqual([]);
+  expect(reloaded.owner).toBe("https://veille.example.org");
+});

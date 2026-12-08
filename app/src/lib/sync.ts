@@ -87,6 +87,12 @@ export class Queue {
     return result;
   }
 
+  /** Forget every waiting gesture: a voluntary logout the user confirmed. */
+  async clear(): Promise<void> {
+    this.ops = [];
+    await this.save();
+  }
+
   /** Same server: keep the gestures. Another one: they cannot go there, drop them and say how many. */
   async adopt(server: string): Promise<number> {
     if (this.owner === server) return 0;
