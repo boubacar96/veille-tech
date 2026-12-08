@@ -62,7 +62,8 @@ def test_send_all_expo_and_web_payloads(db, monkeypatch):
     assert deliver.send_all(db, MESSAGE, web_send=web_ok(web), post=expo) is True
     assert expo.calls[0]["url"] == deliver.EXPO_SEND
     assert expo.calls[0]["json"] == [{"to": "ExponentPushToken[a]", "title": "1 nouvelle alerte", "body": "Faille",
-                                      "data": {"link": "https://ex.org/a"}, "sound": "default", "priority": "high"}]
+                                      "data": {"link": "https://ex.org/a"}, "sound": "default", "priority": "high",
+                                      "channelId": "alertes"}]
     assert web[0]["token"] == SUB and web[0]["data"] == {"link": "https://ex.org/a"}
     assert web[0]["key"] == deliver.vapid_keys(db)[0]
     assert db.pending_receipts() == {"r0": "ExponentPushToken[a]"}

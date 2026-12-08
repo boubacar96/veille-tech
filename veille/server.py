@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 
 from veille import auth
@@ -30,7 +30,16 @@ HEADERS = {
     "Referrer-Policy": "no-referrer",
 }
 NO_CACHE = {"index.html", "sw.js"}
+MAX_BODY = 1024 * 1024  # the login route answers anyone: no body may fill the memory
+TOO_BIG = "Requête trop volumineuse"
 log = logging.getLogger("veille")
+
+
+def _too_big(length: str | None) -> bool:
+    try:
+        return length is not None and int(length) > MAX_BODY
+    except ValueError:
+        return True
 
 
 class ConfigError(Exception):
@@ -237,7 +246,9 @@ def create_app(config: Config, db: Database | None = None, *, start_scheduler: b
                 token = header[7:].strip()
             elif request.cookies.get(auth.COOKIE):
                 token, by_cookie = request.cookies[auth.COOKIE], True
-            if request.method not in ("GET", "HEAD") and (by_cookie or not token) \
+            if _too_big(request.headers.get("content-length")):
+                response = _error(413, TOO_BIG)
+            elif request.method not in ("GET", "HEAD") and (by_cookie or not token) \
                     and request.headers.get("x-veille") != "1":
                 response = _error(403, "Requête refusée")
             elif path == "/api/login":
@@ -271,8 +282,13 @@ def create_app(config: Config, db: Database | None = None, *, start_scheduler: b
                             secure=config.cookie_secure, samesite="lax", path="/")
 
     async def _json(request: Request) -> dict:
+        raw = bytearray()
+        async for chunk in request.stream():  # a body sent without Content-Length is capped while reading
+            raw += chunk
+            if len(raw) > MAX_BODY:
+                raise HTTPException(413, TOO_BIG)
         try:
-            body = await request.json()
+            body = json.loads(raw)
             # JSON may carry lone surrogates ("\udc90") that SQLite cannot store: refuse the whole body
             json.dumps(body, ensure_ascii=False).encode("utf-8")
         except Exception:

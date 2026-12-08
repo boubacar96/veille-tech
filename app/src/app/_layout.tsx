@@ -1,6 +1,6 @@
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -15,11 +15,14 @@ import { useTheme } from "../theme";
 /** A touched notification opens its alert (or « Aujourd'hui ») and reads the server again. */
 function NotificationTouches() {
   const { refresh } = useStore();
+  // refresh changes with every new digest: hold it in a ref so the listener is set up once
+  const latest = useRef(refresh);
+  useEffect(() => { latest.current = refresh; }, [refresh]);
   useEffect(() => listenToTouches((link) => {
     if (link) router.push({ pathname: "/alert", params: { link } });
     else router.navigate("/");
-    void refresh();
-  }), [refresh]);
+    void latest.current();
+  }), []);
   return null;
 }
 

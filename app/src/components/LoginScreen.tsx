@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { normalizeServerUrl } from "../lib/server";
 import { queue } from "../state/queue";
+import { confirm } from "./confirm";
 import { useSession } from "../state/session";
 import { isWeb, serverStore } from "../storage";
 import { radius, space, TOUCH, type, useTheme } from "../theme";
@@ -30,6 +32,20 @@ export function LoginScreen() {
     setBusy(true);
     setError(null);
     try {
+      let base: string | null = null;
+      try {
+        base = isWeb ? null : normalizeServerUrl(server);
+      } catch {
+        // a badly typed address: login() gives the message
+      }
+      const lost = base ? queue.wouldDrop(base) : 0;
+      if (lost > 0) {
+        const go = await confirm(
+          `${plural(lost, "geste non envoyé", "gestes non envoyés")}`,
+          `${lost === 1 ? "Il concerne" : "Ils concernent"} un autre serveur et ${lost === 1 ? "sera perdu" : "seront perdus"} si tu te connectes à celui-ci.`,
+          "Se connecter quand même", "Annuler");
+        if (!go) return;
+      }
       await login(server, password);
       setPassword("");
     } catch (e) {
@@ -51,7 +67,7 @@ export function LoginScreen() {
         {status === "expired" && (
           <Text style={[styles.info, { color: theme.alert }]}>
             Ta session a expiré : reconnecte-toi.
-            {waiting > 0 ? ` ${plural(waiting, "geste sera envoyé", "gestes seront envoyés")} après la connexion.` : ""}
+            {waiting > 0 ? ` ${plural(waiting, "geste sera envoyé", "gestes seront envoyés")} après la connexion à ce même serveur.` : ""}
           </Text>
         )}
         {notice && <Text style={[styles.info, { color: theme.alert }]}>{notice}</Text>}

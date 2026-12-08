@@ -106,6 +106,23 @@ def test_login_cookie_and_token(env):
     assert set(body["server"]) == {"persistent", "version"}
 
 
+def test_oversized_body_refused(env):
+    client = env["client"]
+    big = b'{"password": "' + b"x" * (2 * 1024 * 1024) + b'"}'
+    response = client.post("/api/login", content=big,
+                           headers={**W, "Content-Type": "application/json"})
+    assert response.status_code == 413 and response.json()["detail"] == "Requête trop volumineuse"
+
+    def chunks():  # no Content-Length: the cap must hold while reading
+        yield b'{"password": "'
+        for _ in range(40):
+            yield b"x" * 65536
+        yield b'"}'
+    streamed = client.post("/api/login", content=chunks(),
+                           headers={**W, "Content-Type": "application/json"})
+    assert streamed.status_code == 413
+
+
 def test_login_rate_limited_per_address(env):
     client = env["client"]
     for _ in range(5):

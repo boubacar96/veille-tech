@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from "react-native";
 
 import { Offline, SessionExpired } from "../lib/api";
-import { isStale } from "../lib/logic";
+import { readAgainOnReturn } from "../lib/logic";
 import { emptyMarks, mergeServer, type Op } from "../lib/sync";
 import type { Digest, Marks, ServerState, Settings } from "../lib/types";
 import { copyStore, isWeb } from "../storage";
@@ -126,10 +126,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, api]);
 
-  // back to the front after more than 5 minutes: read again
+  // back to the front: read again if the copy is old, gestures wait, or the server was out of reach
+  const offlineNow = useRef(offline);
+  useEffect(() => { offlineNow.current = offline; }, [offline]);
   useEffect(() => {
     const sub = AppState.addEventListener("change", (next) => {
-      if (next === "active" && isStale(loadedAt.current, Date.now())) void refresh();
+      if (next === "active" && readAgainOnReturn({ loadedAt: loadedAt.current, now: Date.now(),
+        waiting: queue.ops.length, offline: offlineNow.current })) void refresh();
     });
     const online = () => void refresh();
     if (isWeb && typeof window !== "undefined") window.addEventListener("online", online);
@@ -138,6 +141,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (isWeb && typeof window !== "undefined") window.removeEventListener("online", online);
     };
   }, [refresh]);
+
+  // out of reach: try again every minute, so gestures made offline reach the server when the network is back
+  useEffect(() => {
+    if (!offline || status !== "signedIn") return;
+    const timer = setInterval(() => void refresh(), 60 * 1000);
+    return () => clearInterval(timer);
+  }, [offline, status, refresh]);
 
   const mark = useCallback(async (op: Omit<Op, "at">) => {
     await queue.push({ ...op, at: new Date().toISOString() });

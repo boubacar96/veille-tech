@@ -38,10 +38,8 @@ def run_pass(db, now: datetime, *, fetch=fetch_url, ask=gemini_ask, tz: ZoneInfo
         db.record_run(now, False, failed, warnings, 0)
         print("Toutes les sources sont en panne : aucun résumé publié.")
         return PassResult(ok=False, failed=failed)
-    last = db.last_run()
-    since = datetime.fromisoformat(last["at"]) if last else None
-    new_items = fresh(items, since, now, seen=db.seen_links())
-    db.mark_seen([it.link for it in new_items], now)
+    # A pass where every source was down must not move the window, or a long outage loses its first articles.
+    new_items = fresh(items, db.last_success(), now, seen=db.seen_links())
     alerts, others = split_alerts(new_items)
     if new_items:
         digest = summarize(alerts, others, ask, settings["categories"])
@@ -53,6 +51,8 @@ def run_pass(db, now: datetime, *, fetch=fetch_url, ask=gemini_ask, tz: ZoneInfo
                   failed_sources=failed, warnings=warnings)
     db.merge_digest(today.isoformat(), digest)
     db.add_archive(today.isoformat(), new_items)
+    # Only once stored: a pass cut short (redeploy during the AI summary) leaves them new for the next one.
+    db.mark_seen([it.link for it in new_items], now)
     db.record_run(now, True, failed, warnings, len(new_items))
     shown = sum(len(entries) for entries in digest["sections"].values())
     print(f"Passage du {local:%Y-%m-%d %H:%M} : {len(new_items)} nouveauté(s), {len(digest['alerts'])} alerte(s), "

@@ -94,6 +94,11 @@ export class Queue {
   }
 
   /** Same server: keep the gestures. Another one: they cannot go there, drop them and say how many. */
+  /** How many gestures adopt(server) would drop: asked before logging in to another server. */
+  wouldDrop(server: string): number {
+    return this.owner === null || this.owner === server ? 0 : this.ops.length;
+  }
+
   async adopt(server: string): Promise<number> {
     if (this.owner === server) return 0;
     const dropped = this.owner === null ? 0 : this.ops.length;

@@ -4,6 +4,7 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
 import type { Api } from "./lib/api";
+import { TouchMemory } from "./lib/touches";
 
 const isWeb = Platform.OS === "web";
 
@@ -60,13 +61,16 @@ export function enableNotifications(api: Api): Promise<void> {
   return isWeb ? enableWeb(api) : enableNative(api);
 }
 
-/** On the phone: a touched notification opens the alert it names, or « Aujourd'hui ». */
+const touches = new TouchMemory();
+
+/** On the phone: a touched notification opens the alert it names, or « Aujourd'hui », once. */
 export function listenToTouches(open: (link: string | null) => void): () => void {
   if (isWeb) return () => {};
   const read = (response: Notifications.NotificationResponse | null) => {
-    if (!response) return;
-    const link = response.notification.request.content.data?.link;
-    open(typeof link === "string" ? link : null);
+    const touch = touches.take(response);
+    if (!touch) return;
+    Notifications.clearLastNotificationResponse();
+    open(touch.link);
   };
   void Notifications.getLastNotificationResponseAsync().then(read);
   const sub = Notifications.addNotificationResponseReceivedListener(read);

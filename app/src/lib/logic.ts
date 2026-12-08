@@ -40,6 +40,11 @@ export function isStale(loadedAt: number, now: number): boolean {
   return now - loadedAt > 5 * 60 * 1000;
 }
 
+/** Back in front: read again when the copy is old, gestures wait to be sent, or the server was out of reach. */
+export function readAgainOnReturn(o: { loadedAt: number; now: number; waiting: number; offline: boolean }): boolean {
+  return o.waiting > 0 || o.offline || isStale(o.loadedAt, o.now);
+}
+
 export function categoryLabel(categories: Category[] | null | undefined, id: string): string {
   const found = (categories ?? []).find((category) => category.id === id);
   if (!found) return "Autres";

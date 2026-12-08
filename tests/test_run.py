@@ -89,6 +89,33 @@ def test_run_pass_reports_settings_warnings_and_blocked_source(db):
     assert "Interne" in db.digest("2026-12-08")["failed_sources"]
 
 
+def test_interrupted_pass_does_not_lose_articles(db, monkeypatch):
+    feeds = {"https://cert.example/feed": rss("A"), "https://blog.example/feed": rss("B")}
+
+    def crash(*args, **kwargs):
+        raise SystemExit("redéploiement")
+
+    monkeypatch.setattr(db, "merge_digest", crash)
+    with pytest.raises(SystemExit):
+        run_pass(db, NOW, fetch=fetcher(feeds), ask=no_ai, tz=PARIS)
+    monkeypatch.undo()
+    again = run_pass(db, NOW, fetch=fetcher(feeds), ask=no_ai, tz=PARIS)
+    assert again.new_items == 2
+
+
+def test_failed_passes_do_not_move_the_window(db):
+    from datetime import timedelta
+    run_pass(db, NOW - timedelta(days=3), fetch=fetcher({}), ask=no_ai, tz=PARIS)  # nothing yet
+    db.record_run(NOW - timedelta(days=3), True, [], [], 0)
+    db.record_run(NOW - timedelta(hours=1), False, ["Blog", "CERT"], [], 0)  # long outage
+    old = ('<?xml version="1.0"?><rss><channel><item><title>Panne longue</title>'
+           '<link>https://ex.org/old</link><pubDate>Mon, 07 Dec 2026 02:00:00 GMT</pubDate>'
+           '<description>x</description></item></channel></rss>').encode()
+    feeds = {"https://cert.example/feed": old, "https://blog.example/feed": rss("B")}
+    result = run_pass(db, NOW, fetch=fetcher(feeds), ask=no_ai, tz=PARIS)
+    assert "Panne longue" in [a["title"] for a in result.alerts]
+
+
 def test_search_accents_and_category(db):
     assert normalize("Mise à JOUR Sécurité") == "mise a jour securite"
     entry = {"title": "Mise à jour Sécurité", "summary": "Correctif Exchange", "source": "CERT-FR", "category": "securite"}

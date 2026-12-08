@@ -44,7 +44,8 @@ def _send_expo(db, tokens: list[str], message: dict, post) -> bool:
     for start in range(0, len(tokens), BATCH):
         batch = tokens[start:start + BATCH]
         body = [{"to": t, "title": message["title"], "body": message["body"], "data": data,
-                 "sound": "default", "priority": "high"} for t in batch]
+                 "sound": "default", "priority": "high",
+                 "channelId": "alertes"} for t in batch]  # the high-importance channel the app creates
         try:
             reply = post(EXPO_SEND, json=body, headers=_headers(), timeout=30)
             reply.raise_for_status()

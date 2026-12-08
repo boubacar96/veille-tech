@@ -157,6 +157,18 @@ $env:EAS_PROJECT_ID = "<projectId>"; $env:EXPO_OWNER = "<ton-compte-expo>"
   installe le nouvel APK par-dessus l'ancien (les favoris sont sur le serveur, rien ne
   se perd).
 
+## 6. Arrêter l'ancienne version (GitHub Pages)
+
+Une fois le serveur vérifié (site ouvert, un passage réussi, une notification reçue) :
+
+1. Sur GitHub, dans le dépôt : **Settings → Pages**, puis **Unpublish site**. Sans cela,
+   l'ancien site et ses données restent en ligne.
+2. **Settings → Secrets and variables → Actions** : supprime les secrets
+   `GEMINI_API_KEY`, `VAPID_PRIVATE_KEY` et `PUSH_SUBSCRIPTION`, et la variable
+   `VAPID_PUBLIC_KEY`. Ils ne servent plus : la clé Gemini vit maintenant dans Coolify.
+3. Sur ton téléphone, désinstalle l'ancienne application web (raccourci de l'ancien site),
+   qui ne recevra plus rien.
+
 ## En cas de souci
 
 - **Page « Serveur injoignable »** : le conteneur est-il démarré dans Coolify ? Lis ses

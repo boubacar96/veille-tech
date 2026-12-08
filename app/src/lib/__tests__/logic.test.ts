@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import {
-  categoryLabel, digestEntries, groupSections, isSafeUrl, isStale, normalize, olderUnreadAlerts, sortAlerts, unreadCount,
+  categoryLabel, digestEntries, groupSections, isSafeUrl, isStale, normalize, olderUnreadAlerts, readAgainOnReturn, sortAlerts, unreadCount,
 } from "../logic";
 
 const CATEGORIES = [
@@ -74,6 +74,13 @@ test("olderUnreadAlerts counts unread alerts of the previous days", () => {
   assert.equal(olderUnreadAlerts(digests.slice(0, 1), new Set()), 0);
   assert.equal(isStale(0, 6 * 60 * 1000), true);
   assert.equal(isStale(0, 4 * 60 * 1000), false);
+});
+
+test("readAgainOnReturn: stale, or gestures waiting, or offline", () => {
+  assert.equal(readAgainOnReturn({ loadedAt: 0, now: 6 * 60 * 1000, waiting: 0, offline: false }), true);
+  assert.equal(readAgainOnReturn({ loadedAt: 0, now: 60 * 1000, waiting: 0, offline: false }), false);
+  assert.equal(readAgainOnReturn({ loadedAt: 0, now: 60 * 1000, waiting: 2, offline: false }), true);
+  assert.equal(readAgainOnReturn({ loadedAt: 0, now: 60 * 1000, waiting: 0, offline: true }), true);
 });
 
 test("sortAlerts treated last", () => {

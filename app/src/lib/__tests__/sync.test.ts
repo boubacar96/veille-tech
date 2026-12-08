@@ -81,6 +81,16 @@ test("queue adopt other server drops", async () => {
   expect(reloaded.owner).toBe("https://autre.example.org");
 });
 
+test("queue tells which gestures a server change would drop, before dropping them", async () => {
+  const queue = new Queue(memory());
+  expect(queue.wouldDrop("https://veille.example.org")).toBe(0);
+  await queue.adopt("https://veille.example.org");
+  await queue.push(op("read", true, "2026-12-08T10:00:00Z"));
+  expect(queue.wouldDrop("https://veille.example.org")).toBe(0);
+  expect(queue.wouldDrop("https://autre.example.org")).toBe(1);
+  expect(queue.ops).toHaveLength(1);
+});
+
 test("queue clear forgets the gestures but keeps the server", async () => {
   const storage = memory();
   const queue = new Queue(storage);
