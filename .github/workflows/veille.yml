@@ -47,7 +47,8 @@ jobs:
       - name: Clé publique des notifications
         env:
           VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
-        run: python -c "import json, os; json.dump({'vapidPublicKey': os.environ['VAPID_PUBLIC_KEY']}, open('web/config.json', 'w'))"
+        run: |
+          python -c "import json, os; json.dump({'vapidPublicKey': os.environ['VAPID_PUBLIC_KEY']}, open('web/config.json', 'w'))"
 
       - id: history
         name: Garder l'historique

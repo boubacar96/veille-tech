@@ -48,3 +48,11 @@ def test_notification_is_sent_even_if_the_deploy_fails():
     notify = workflow[workflow.index("- name: Notifier"):workflow.index("- name: Prévenir")]
     assert "if: ${{ !cancelled() && steps.history.outcome == 'success' }}" in notify
     assert "- id: history" in workflow
+
+
+def test_workflow_is_valid_yaml():
+    import yaml
+    workflow = yaml.safe_load((WEB.parent / ".github" / "workflows" / "veille.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["veille"]["steps"]
+    assert all(isinstance(step, dict) for step in steps)
+    assert "workflow_dispatch" in workflow[True]  # YAML reads the key `on` as true
