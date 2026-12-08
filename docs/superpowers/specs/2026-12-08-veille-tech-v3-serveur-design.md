@@ -168,7 +168,7 @@ passage, redirections comprises). La liste des sources est privée.
   Rechercher, À lire, Réglages), fiche d'alerte en plein écran.
 - **Mise en page d'ordinateur** (site, 900 px et plus) : menu latéral fixe, alertes en
   tête, rubriques sur deux ou trois colonnes, réglages sur deux colonnes.
-- **Nouveau** (proposé par l'auteur, **à confirmer par l'utilisateur**) : « **Marquer traitée** »
+- **Nouveau** (proposé par l'auteur, **confirmé par l'utilisateur**) : « **Marquer traitée** »
   sur une alerte, distinct de « lu », synchronisé ; une alerte traitée passe en bas, en
   plus discret. **Prénom** facultatif dans les réglages pour le « Bonjour » de l'accueil
   (enregistré sur le serveur, jamais dans le code).
