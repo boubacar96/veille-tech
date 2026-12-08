@@ -5,8 +5,27 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 
 
 def test_no_raw_html_in_app():
-    js = (WEB / "app.js").read_text(encoding="utf-8")
-    assert "innerHTML" not in js and "insertAdjacentHTML" not in js
+    scripts = list(WEB.rglob("*.js"))
+    assert len(scripts) >= 8
+    for script in scripts:
+        js = script.read_text(encoding="utf-8")
+        for banned in ("innerHTML", "insertAdjacentHTML", "outerHTML", "document.write", "eval("):
+            assert banned not in js, f"{banned} dans {script.name}"
+
+
+def test_shell_is_cached_for_offline_use():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert '<script type="module" src="js/main.js">' in html and not (WEB / "app.js").exists()
+    worker = (WEB / "sw.js").read_text(encoding="utf-8")
+    for script in (WEB / "js").glob("*.js"):
+        assert f'"js/{script.name}"' in worker, f"{script.name} absent du cache hors connexion"
+
+
+def test_token_only_goes_to_github():
+    for script in (WEB / "js").glob("*.js"):
+        js = script.read_text(encoding="utf-8")
+        if "Authorization" in js:
+            assert script.name == "github.js"
 
 
 def test_manifest_installable():

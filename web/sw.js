@@ -1,7 +1,11 @@
 "use strict";
 
-const CACHE = "veille-v1";
-const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "veille-v2";
+const SHELL = [
+  "./", "index.html", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png",
+  "js/main.js", "js/logic.js", "js/store.js", "js/ui.js", "js/today.js", "js/search.js", "js/saved.js",
+  "js/settings.js",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -40,7 +44,7 @@ self.addEventListener("push", (event) => {
     data = {};
   }
   event.waitUntil(self.registration.showNotification(data.title || "Veille tech", {
-    body: data.body || "Ton résumé du jour est prêt.",
+    body: data.body || "Du nouveau dans ta veille.",
     icon: "icon-192.png",
     badge: "icon-192.png",
     tag: "veille-du-jour",
