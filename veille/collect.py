@@ -6,9 +6,9 @@ from html import unescape
 from typing import Callable
 
 import feedparser
-import requests
 
 from veille.models import Item
+from veille.netguard import safe_fetch
 
 
 def clean(text: str) -> str:
@@ -44,9 +44,7 @@ def parse_kev(content: bytes, source: dict) -> list[Item]:
 
 
 def fetch_url(url: str) -> bytes:
-    response = requests.get(url, timeout=30, headers={"User-Agent": "veille-tech/1.0"})
-    response.raise_for_status()
-    return response.content
+    return safe_fetch(url)  # refuses internal addresses, redirects included
 
 
 def collect(sources: list[dict], fetch: Callable[[str], bytes] = fetch_url) -> tuple[list[Item], list[str]]:
