@@ -92,3 +92,14 @@ def test_wrong_types_never_crash(tmp_path):
     settings, warnings = load_settings(write(tmp_path, data))
     assert [s["category"] for s in settings["sources"]] == ["securite", "securite"]
     assert len(warnings) == 2
+
+
+def test_profile_first_name_validated():
+    from veille.settings import validate_settings
+    settings, warnings = validate_settings(custom(profile={"first_name": "  Awa  "}))
+    assert settings["profile"] == {"first_name": "Awa"} and warnings == []
+    settings, warnings = validate_settings(custom(profile={"first_name": "x" * 41}))
+    assert settings["profile"] == {"first_name": ""} and warnings
+    settings, warnings = validate_settings(custom(profile="oops"))
+    assert settings["profile"] == {"first_name": ""}
+    assert validate_settings({"categories": []})[0]["categories"] == DEFAULTS["categories"]

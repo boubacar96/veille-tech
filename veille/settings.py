@@ -50,6 +50,7 @@ DEFAULTS: dict = {
         _source("9to5Google", "https://9to5google.com/feed/", "mobile"),
     ],
     "notifications": {"mode": "alerts", "start": 7, "end": 21},
+    "profile": {"first_name": ""},
 }
 
 
@@ -116,22 +117,39 @@ def _notifications(raw, warnings: list[str]) -> dict:
     return {"mode": mode, "start": start, "end": end}
 
 
-def load_settings(path: Path) -> tuple[dict, list[str]]:
+def _profile(raw, warnings: list[str]) -> dict:
+    raw = raw if isinstance(raw, dict) else {}
+    name = raw.get("first_name", "")
+    if name in ("", None):
+        return {"first_name": ""}
+    clean = _str(name, 40)
+    if clean is None:
+        warnings.append("Prénom invalide : il a été retiré.")
+        return {"first_name": ""}
+    return {"first_name": clean}
+
+
+def validate_settings(raw) -> tuple[dict, list[str]]:
     """Valid settings plus French warnings about everything that was repaired."""
-    try:
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
-        if not isinstance(raw, dict):
-            raise ValueError("not an object")
-    except (OSError, ValueError):
+    if not isinstance(raw, dict):
         return copy.deepcopy(DEFAULTS), [UNREADABLE]
     warnings: list[str] = []
     try:
         categories = _categories(raw.get("categories"), warnings)
         return {"version": 1, "categories": categories,
                 "sources": _sources(raw.get("sources"), categories, warnings),
-                "notifications": _notifications(raw.get("notifications"), warnings)}, warnings
+                "notifications": _notifications(raw.get("notifications"), warnings),
+                "profile": _profile(raw.get("profile"), warnings)}, warnings
     except Exception:  # a shape nobody foresaw must not stop every pass
         return copy.deepcopy(DEFAULTS), [UNREADABLE]
+
+
+def load_settings(path: Path) -> tuple[dict, list[str]]:
+    try:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return copy.deepcopy(DEFAULTS), [UNREADABLE]
+    return validate_settings(raw)
 
 
 def active_sources(settings: dict) -> list[dict]:
