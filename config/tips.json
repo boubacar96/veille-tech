@@ -1,0 +1,157 @@
+[
+ {
+  "text": "Une sauvegarde n'a de valeur que si elle se restaure : planifie un test de restauration régulier, pas seulement la vérification du « job réussi ».",
+  "source_name": "Cybermalveillance.gouv.fr — sauvegardes",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/bonnes-pratiques/sauvegardes"
+ },
+ {
+  "text": "Garde au moins une copie de sauvegarde déconnectée ou hors ligne : un rançongiciel chiffre aussi les sauvegardes qu'il peut atteindre.",
+  "source_name": "ANSSI — Sauvegarde des systèmes d'information",
+  "source_url": "https://cyber.gouv.fr/publications/fondamentaux-sauvegarde-systemes-dinformation"
+ },
+ {
+  "text": "Un mot de passe unique par service, rangé dans un gestionnaire de mots de passe, limite les dégâts quand un site se fait voler sa base.",
+  "source_name": "Cybermalveillance.gouv.fr — mots de passe",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/bonnes-pratiques/mots-de-passe"
+ },
+ {
+  "text": "Active l'authentification multifacteur en priorité sur les comptes à privilèges et les accès distants (messagerie, VPN, consoles cloud).",
+  "source_name": "ANSSI — Authentification multifacteur et mots de passe",
+  "source_url": "https://cyber.gouv.fr/publications/recommandations-relatives-lauthentification-multifacteur-et-aux-mots-de-passe"
+ },
+ {
+  "text": "Pour le MFA Microsoft 365, préfère l'application Authenticator ou une clé FIDO2 aux SMS, plus faciles à détourner.",
+  "source_name": "Microsoft Learn — MFA Microsoft Entra",
+  "source_url": "https://learn.microsoft.com/fr-fr/entra/identity/authentication/concept-mfa-howitworks"
+ },
+ {
+  "text": "Un même mot de passe administrateur local sur tous les postes est une autoroute pour un attaquant : Windows LAPS le rend unique et le fait tourner.",
+  "source_name": "Microsoft Learn — Windows LAPS",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows-server/identity/laps/laps-overview"
+ },
+ {
+  "text": "Sépare ton compte de tous les jours de ton compte d'administration : on ne lit pas ses mails ni ne navigue avec des droits admin.",
+  "source_name": "Microsoft Learn — Privilèges minimum",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/plan/security-best-practices/implementing-least-privilege-administrative-models"
+ },
+ {
+  "text": "Administre depuis un poste dédié et maîtrisé, pas depuis le poste bureautique qui reçoit mails et pièces jointes.",
+  "source_name": "ANSSI — Administration sécurisée des SI",
+  "source_url": "https://cyber.gouv.fr/publications/recommandations-relatives-ladministration-securisee-des-si"
+ },
+ {
+  "text": "Surveille les membres des groupes Admins du domaine et Administrateurs de l'entreprise : toute entrée imprévue doit déclencher une enquête.",
+  "source_name": "ANSSI — Sécurité Active Directory",
+  "source_url": "https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-active-directory"
+ },
+ {
+  "text": "Les mises à jour de sécurité corrigent souvent des failles déjà connues des attaquants : installe-les vite, en commençant par les équipements exposés à Internet.",
+  "source_name": "Cybermalveillance.gouv.fr — mises à jour",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/bonnes-pratiques/mises-a-jour"
+ },
+ {
+  "text": "Teste les mises à jour Windows sur un petit groupe pilote avant le déploiement général : tu repères les régressions sans bloquer tout le parc.",
+  "source_name": "Microsoft Learn — Mises à jour du client Windows",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows/deployment/update/waas-quick-start"
+ },
+ {
+  "text": "Face à un mail suspect, vérifie l'adresse réelle de l'expéditeur et survole les liens avant de cliquer ; en cas de doute, contacte l'émetteur par un autre canal.",
+  "source_name": "Cybermalveillance.gouv.fr — hameçonnage",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/hameconnage-phishing"
+ },
+ {
+  "text": "Quand un utilisateur signale un hameçonnage, remercie-le : un signalement rapide permet de bloquer le message pour tout le monde.",
+  "source_name": "Cybermalveillance.gouv.fr — hameçonnage",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/hameconnage-phishing"
+ },
+ {
+  "text": "En cas de rançongiciel, isole les machines du réseau sans les éteindre, préviens ta hiérarchie et ne paie pas la rançon.",
+  "source_name": "Cybermalveillance.gouv.fr — rançongiciels",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/rancongiciels-ransomwares"
+ },
+ {
+  "text": "Rappelle aux utilisateurs qu'aucun vrai support ne bloque leur écran pour leur demander d'appeler un numéro ou de payer un dépannage.",
+  "source_name": "Cybermalveillance.gouv.fr — faux support technique",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/arnaques-au-faux-support-technique"
+ },
+ {
+  "text": "Chiffre les disques des portables avec BitLocker et sauvegarde les clés de récupération dans un endroit centralisé, sinon un vol devient une fuite de données.",
+  "source_name": "Microsoft Learn — BitLocker",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows/security/operating-system-security/data-protection/bitlocker/"
+ },
+ {
+  "text": "Credential Guard isole les secrets d'authentification Windows et complique le vol d'identifiants en mémoire par des outils comme Mimikatz.",
+  "source_name": "Microsoft Learn — Credential Guard",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows/security/identity-protection/credential-guard/"
+ },
+ {
+  "text": "Les règles de réduction de la surface d'attaque de Defender bloquent des comportements typiques des attaques, comme Office qui lance un script : commence en mode audit.",
+  "source_name": "Microsoft Learn — Règles ASR",
+  "source_url": "https://learn.microsoft.com/fr-fr/defender-endpoint/attack-surface-reduction"
+ },
+ {
+  "text": "Le contrôle d'application (liste blanche) empêche l'exécution de programmes non approuvés : c'est l'une des protections les plus efficaces contre les malwares.",
+  "source_name": "Microsoft Learn — Contrôle d'application",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows/security/application-security/application-control/app-control-for-business/"
+ },
+ {
+  "text": "Configure une stratégie d'audit avancée : sans journaux d'ouverture de session et de changements de comptes, une enquête après incident est presque impossible.",
+  "source_name": "Microsoft Learn — Stratégie d'audit avancée",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows/security/threat-protection/auditing/advanced-security-audit-policy-settings"
+ },
+ {
+  "text": "Process Explorer et Autoruns de Sysinternals sont parfaits pour repérer un processus suspect ou un programme qui se lance au démarrage.",
+  "source_name": "Microsoft Learn — Sysinternals",
+  "source_url": "https://learn.microsoft.com/fr-fr/sysinternals/"
+ },
+ {
+  "text": "Windows abîmé ? Lance d'abord DISM /Online /Cleanup-Image /RestoreHealth, puis sfc /scannow, avant d'envisager une réinstallation.",
+  "source_name": "Microsoft Learn — Réparer une image Windows",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows-hardware/manufacture/desktop/repair-a-windows-image"
+ },
+ {
+  "text": "Pour copier ou migrer des données, robocopy avec /MIR, /R et /W et une option de journal est bien plus fiable qu'un copier-coller ; attention, /MIR supprime aussi à la destination.",
+  "source_name": "Microsoft Learn — Robocopy",
+  "source_url": "https://learn.microsoft.com/fr-fr/windows-server/administration/windows-commands/robocopy"
+ },
+ {
+  "text": "Automatise les tâches répétitives avec PowerShell, et teste toujours un script avec -WhatIf avant de l'exécuter pour de vrai.",
+  "source_name": "Microsoft Learn — PowerShell 101",
+  "source_url": "https://learn.microsoft.com/fr-fr/powershell/scripting/learn/ps101/01-getting-started"
+ },
+ {
+  "text": "Tiens un inventaire à jour du matériel et des logiciels : on ne protège pas ce qu'on ne connaît pas.",
+  "source_name": "ANSSI — Guide d'hygiène informatique",
+  "source_url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique"
+ },
+ {
+  "text": "Désactive les comptes des personnes parties dès leur départ : les comptes orphelins sont une porte d'entrée classique.",
+  "source_name": "ANSSI — Guide d'hygiène informatique",
+  "source_url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique"
+ },
+ {
+  "text": "Ne branche pas une clé USB trouvée ou de provenance inconnue : c'est un moyen éprouvé de faire entrer un malware.",
+  "source_name": "Cybermalveillance.gouv.fr — 10 mesures essentielles",
+  "source_url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/bonnes-pratiques/10-mesures-essentielles-assurer-securite-numerique"
+ },
+ {
+  "text": "Ne donne à chacun que les accès dont il a besoin pour son travail, et revois ces droits régulièrement.",
+  "source_name": "CNIL — Guide de la sécurité des données personnelles",
+  "source_url": "https://www.cnil.fr/fr/guide-de-la-securite-des-donnees-personnelles"
+ },
+ {
+  "text": "Côté développement, l'OWASP Top 10 liste les failles web les plus courantes : contrôle d'accès cassé, injections, mauvaises configurations…",
+  "source_name": "OWASP Top 10",
+  "source_url": "https://owasp.org/www-project-top-ten/"
+ },
+ {
+  "text": "Ne mets jamais de mot de passe ni de clé d'API dans le code : utilise des variables d'environnement ou un coffre à secrets.",
+  "source_name": "OWASP — Gestion des secrets",
+  "source_url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+ },
+ {
+  "text": "Active l'analyse de secrets sur tes dépôts GitHub : elle alerte si une clé ou un jeton se retrouve poussé par erreur.",
+  "source_name": "GitHub Docs — Analyse de secrets",
+  "source_url": "https://docs.github.com/fr/code-security/secret-scanning/introduction/about-secret-scanning"
+ }
+]
