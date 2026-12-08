@@ -1,0 +1,120 @@
+{
+ "version": 1,
+ "categories": [
+  {
+   "id": "securite",
+   "name": "Sécurité",
+   "emoji": "🔐",
+   "followed": true
+  },
+  {
+   "id": "systeme",
+   "name": "Système",
+   "emoji": "🖥️",
+   "followed": true
+  },
+  {
+   "id": "ia",
+   "name": "IA",
+   "emoji": "🤖",
+   "followed": true
+  },
+  {
+   "id": "dev",
+   "name": "Développement",
+   "emoji": "💻",
+   "followed": true
+  },
+  {
+   "id": "maintenance",
+   "name": "Maintenance",
+   "emoji": "🔧",
+   "followed": true
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile",
+   "emoji": "📱",
+   "followed": true
+  }
+ ],
+ "sources": [
+  {
+   "name": "CERT-FR alertes",
+   "url": "https://www.cert.ssi.gouv.fr/alerte/feed/",
+   "category": "securite",
+   "kind": "certfr_alert"
+  },
+  {
+   "name": "CERT-FR avis",
+   "url": "https://www.cert.ssi.gouv.fr/avis/feed/",
+   "category": "securite",
+   "kind": "news"
+  },
+  {
+   "name": "CISA KEV",
+   "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+   "category": "securite",
+   "kind": "kev"
+  },
+  {
+   "name": "BleepingComputer",
+   "url": "https://www.bleepingcomputer.com/feed/",
+   "category": "securite",
+   "kind": "news"
+  },
+  {
+   "name": "Microsoft MSRC",
+   "url": "https://api.msrc.microsoft.com/update-guide/rss",
+   "category": "maintenance",
+   "kind": "news"
+  },
+  {
+   "name": "Windows IT Pro",
+   "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/board?board.id=Windows-ITPro-blog",
+   "category": "systeme",
+   "kind": "news"
+  },
+  {
+   "name": "IT-Connect",
+   "url": "https://www.it-connect.fr/feed/",
+   "category": "systeme",
+   "kind": "news"
+  },
+  {
+   "name": "Hugging Face",
+   "url": "https://huggingface.co/blog/feed.xml",
+   "category": "ia",
+   "kind": "news"
+  },
+  {
+   "name": "GitHub Blog",
+   "url": "https://github.blog/feed/",
+   "category": "dev",
+   "kind": "news"
+  },
+  {
+   "name": "Numerama",
+   "url": "https://www.numerama.com/feed/",
+   "category": "ia",
+   "kind": "news"
+  },
+  {
+   "name": "Frandroid",
+   "url": "https://www.frandroid.com/feed",
+   "category": "mobile",
+   "kind": "news"
+  },
+  {
+   "name": "9to5Google",
+   "url": "https://9to5google.com/feed/",
+   "category": "mobile",
+   "kind": "news"
+  }
+ ],
+ "notifications": {
+  "mode": "alerts",
+  "start": 7,
+  "end": 21
+ }
+}
