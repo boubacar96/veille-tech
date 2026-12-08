@@ -78,3 +78,9 @@ def test_unfollowed_category_skipped_but_alerts_kept():
         category["followed"] = category["id"] == "ia"
     kept = active_sources(settings)
     assert {s["name"] for s in kept} == {"CERT-FR alertes", "CISA KEV", "Hugging Face", "Numerama"}
+
+
+def test_url_scheme_case_matches_the_app(tmp_path):
+    data = custom(sources=[{"name": "Maj", "url": "HTTPS://ok.example/rss", "category": "ia"}])
+    settings, warnings = load_settings(write(tmp_path, data))
+    assert [s["name"] for s in settings["sources"]] == ["Maj"] and warnings == []

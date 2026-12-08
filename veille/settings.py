@@ -88,7 +88,7 @@ def _sources(raw, categories: list[dict], warnings: list[str]) -> list[dict]:
     for row in raw if isinstance(raw, list) else []:
         name = _str(row.get("name"), 60) if isinstance(row, dict) else None
         url = _str(row.get("url"), 500) if isinstance(row, dict) else None
-        if not name or not url or not re.match(r"https?://[^\s/]", url) or url in urls:
+        if not name or not url or not re.match(r"https?://[^\s/]", url, re.I) or url in urls:
             warnings.append(f"Source invalide ignorée : {name or 'sans nom'}.")
             continue
         category = row.get("category")

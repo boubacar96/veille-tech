@@ -1,10 +1,10 @@
 "use strict";
 
-const CACHE = "veille-v2";
+const CACHE = "veille-v3";
 const SHELL = [
   "./", "index.html", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "js/main.js", "js/logic.js", "js/store.js", "js/ui.js", "js/today.js", "js/search.js", "js/saved.js",
-  "js/settings.js",
+  "js/settings.js", "js/github.js",
 ];
 
 self.addEventListener("install", (event) => {
