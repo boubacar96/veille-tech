@@ -16,8 +16,14 @@ def test_first_run_uses_36h():
     assert [i.title for i in kept] == ["a"]
 
 
-def test_undated_excluded():
-    assert fresh([item(published=None)], None, NOW) == []
+def test_undated_feed_still_shows_its_new_articles():
+    undated = [item(f"Sans date {n}", f"https://u/{n}", published=None) for n in range(15)]
+    kept = fresh(undated + [item("Daté", "https://d")], None, NOW)
+    assert [i.title for i in kept][:2] == ["Daté", "Sans date 0"]
+    assert len(kept) == 1 + 10  # an undated feed cannot flood a pass
+    again = fresh(undated, NOW, NOW, seen={i.link for i in kept})
+    assert [i.link for i in again] == [f"https://u/{n}" for n in range(10, 15)]
+    assert fresh(undated, NOW, NOW, seen={i.link for i in undated}) == []
 
 
 def test_duplicates_removed():

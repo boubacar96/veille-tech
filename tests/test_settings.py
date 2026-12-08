@@ -84,3 +84,11 @@ def test_url_scheme_case_matches_the_app(tmp_path):
     data = custom(sources=[{"name": "Maj", "url": "HTTPS://ok.example/rss", "category": "ia"}])
     settings, warnings = load_settings(write(tmp_path, data))
     assert [s["name"] for s in settings["sources"]] == ["Maj"] and warnings == []
+
+
+def test_wrong_types_never_crash(tmp_path):
+    data = custom(sources=[{"name": "Liste", "url": "https://a.example/rss", "category": []},
+                           {"name": "Objet", "url": "https://b.example/rss", "category": {"x": 1}, "kind": []}])
+    settings, warnings = load_settings(write(tmp_path, data))
+    assert [s["category"] for s in settings["sources"]] == ["securite", "securite"]
+    assert len(warnings) == 2

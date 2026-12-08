@@ -92,10 +92,10 @@ def _sources(raw, categories: list[dict], warnings: list[str]) -> list[dict]:
             warnings.append(f"Source invalide ignorée : {name or 'sans nom'}.")
             continue
         category = row.get("category")
-        if category not in ids:
+        if not isinstance(category, str) or category not in ids:
             category = categories[0]["id"]
             warnings.append(f"Source « {name} » : rubrique inconnue, rangée dans « {categories[0]['name']} ».")
-        kind = row.get("kind") if row.get("kind") in KINDS else "news"
+        kind = row.get("kind") if isinstance(row.get("kind"), str) and row.get("kind") in KINDS else "news"
         urls.add(url)
         out.append({"name": name, "url": url, "category": category, "kind": kind})
     if len(out) > MAX_SOURCES:
@@ -125,10 +125,13 @@ def load_settings(path: Path) -> tuple[dict, list[str]]:
     except (OSError, ValueError):
         return copy.deepcopy(DEFAULTS), [UNREADABLE]
     warnings: list[str] = []
-    categories = _categories(raw.get("categories"), warnings)
-    return {"version": 1, "categories": categories,
-            "sources": _sources(raw.get("sources"), categories, warnings),
-            "notifications": _notifications(raw.get("notifications"), warnings)}, warnings
+    try:
+        categories = _categories(raw.get("categories"), warnings)
+        return {"version": 1, "categories": categories,
+                "sources": _sources(raw.get("sources"), categories, warnings),
+                "notifications": _notifications(raw.get("notifications"), warnings)}, warnings
+    except Exception:  # a shape nobody foresaw must not stop every pass
+        return copy.deepcopy(DEFAULTS), [UNREADABLE]
 
 
 def active_sources(settings: dict) -> list[dict]:

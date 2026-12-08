@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "veille-v3";
+const CACHE = "veille-v4";
 const SHELL = [
   "./", "index.html", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "js/main.js", "js/logic.js", "js/store.js", "js/ui.js", "js/today.js", "js/search.js", "js/saved.js",
@@ -48,6 +48,7 @@ self.addEventListener("push", (event) => {
     icon: "icon-192.png",
     badge: "icon-192.png",
     tag: "veille-du-jour",
+    renotify: true, // one notification in the tray, but each new one rings
   }));
 });
 
@@ -56,7 +57,9 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       const open = windows.find((w) => w.url.startsWith(self.registration.scope));
-      return open ? open.focus() : self.clients.openWindow(self.registration.scope);
+      if (!open) return self.clients.openWindow(self.registration.scope);
+      // The app may have been open since the morning: reload it on what was just announced.
+      return open.navigate(self.registration.scope).then((client) => (client || open).focus(), () => open.focus());
     }),
   );
 });

@@ -94,7 +94,7 @@ D'autres réglages se font dans le code :
 - **« Abonnement expiré »** dans les journaux : refais l'étape 4.
 - **« GitHub refuse le jeton »** : il a expiré ou n'a pas le droit *Contents* ; refais l'étape 5.
 - **« Les réglages ont changé ailleurs »** : le fichier a été modifié sur GitHub entre-temps.
-  L'application a relu la version à jour : refais ta modification.
+  Tes modifications n'ont pas été enregistrées ; l'application a relu la version à jour : refais-les.
 - **Titres en anglais non résumés** : Gemini était indisponible ou la clé manque.
 - GitHub peut retarder une exécution planifiée de quelques dizaines de minutes.
 - Favoris et articles lus sont liés à ce téléphone : ils ne suivent pas sur un autre appareil.

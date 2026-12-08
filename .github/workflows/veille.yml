@@ -49,17 +49,20 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
         run: python -c "import json, os; json.dump({'vapidPublicKey': os.environ['VAPID_PUBLIC_KEY']}, open('web/config.json', 'w'))"
 
-      - name: Garder l'historique
+      - id: history
+        name: Garder l'historique
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/data
           git diff --cached --quiet || git commit -m "data: passage du $(TZ=Europe/Paris date '+%F %H h')"
-          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
-          git pull --rebase "$remote" "${{ github.ref_name }}"
-          git push "$remote" "HEAD:${{ github.ref_name }}"
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${REPOSITORY}.git"
+          git pull --rebase "$remote" "$BRANCH"
+          git push "$remote" "HEAD:$BRANCH"
 
       - uses: actions/configure-pages@v5
 
@@ -70,7 +73,9 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v4
 
+      # La décision est déjà enregistrée : la notification part même si la mise en ligne a échoué.
       - name: Notifier
+        if: ${{ !cancelled() && steps.history.outcome == 'success' }}
         env:
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

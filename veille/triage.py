@@ -7,6 +7,7 @@ PRODUCTS = ("windows", "microsoft", "office", "exchange", "chrome", "edge", "fir
 
 
 LOOKBACK = timedelta(hours=24)
+MAX_UNDATED = 10  # per source and per pass
 
 
 def fresh(items: list[Item], since: datetime | None, now: datetime, seen=frozenset()) -> list[Item]:
@@ -22,6 +23,17 @@ def fresh(items: list[Item], since: datetime | None, now: datetime, seen=frozens
             kept.append(it)
             links.add(it.link)
             titles.add(key)
+    # A feed without dates would otherwise look healthy and never show anything:
+    # its links not seen yet count as new, a few per pass, in the feed's order.
+    undated: dict[str, int] = {}
+    for it in items:
+        key = it.title.casefold()
+        if it.published or it.link in links or key in titles or undated.get(it.source, 0) >= MAX_UNDATED:
+            continue
+        undated[it.source] = undated.get(it.source, 0) + 1
+        kept.append(it)
+        links.add(it.link)
+        titles.add(key)
     return kept
 
 

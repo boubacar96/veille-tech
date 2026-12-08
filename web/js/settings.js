@@ -91,7 +91,7 @@ async function save() {
     if (error instanceof ConflictError) {
       try {
         await pull();
-        state.message = "Les réglages ont changé ailleurs : vérifie et enregistre à nouveau.";
+        state.message = "Les réglages ont changé ailleurs : tes modifications n'ont pas été enregistrées. Refais-les, puis enregistre.";
       } catch (again) {
         state.message = explain(again);
       }

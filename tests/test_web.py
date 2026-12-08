@@ -35,3 +35,16 @@ def test_manifest_installable():
     assert {"192x192", "512x512"} <= sizes
     for icon in manifest["icons"]:
         assert (WEB / icon["src"]).exists()
+
+
+def test_each_notification_rings_and_opens_fresh_data():
+    worker = (WEB / "sw.js").read_text(encoding="utf-8")
+    assert "renotify: true" in worker  # same tag without it: silent replacement on Android
+    assert ".navigate(" in worker  # an app left open since the morning is reloaded on tap
+
+
+def test_notification_is_sent_even_if_the_deploy_fails():
+    workflow = (WEB.parent / ".github" / "workflows" / "veille.yml").read_text(encoding="utf-8")
+    notify = workflow[workflow.index("- name: Notifier"):workflow.index("- name: Prévenir")]
+    assert "if: ${{ !cancelled() && steps.history.outcome == 'success' }}" in notify
+    assert "- id: history" in workflow

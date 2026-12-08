@@ -17,7 +17,8 @@ def alert(title):
 
 def test_first_pass_sends_summary():
     message, state = decide({}, at(7, 4), PREFS, [alert("A"), alert("B")], 9)
-    assert message == {"title": "2 alertes à traiter", "body": "Ton résumé du jour est prêt."}
+    assert message == {"title": "2 alertes à traiter", "body": "A, et 1 autre"}
+    assert decide(EMPTY, at(7), PREFS, [], 4)[0]["body"] == "Ton résumé du jour est prêt."
     assert state == {"summary_date": "2026-12-08", "pending_alerts": [], "pending_items": 0}
     message, _ = decide(EMPTY, at(7), PREFS, [], 4)
     assert message["title"] == "Rien d'urgent ce matin"
@@ -27,7 +28,7 @@ def test_first_pass_sends_summary():
 def test_later_pass_alert_only():
     sent = {"summary_date": "2026-12-08", "pending_alerts": [], "pending_items": 0}
     message, state = decide(sent, at(11, 2), PREFS, [alert("Faille Exchange"), alert("B")], 5)
-    assert message == {"title": "2 nouvelles alertes", "body": "Faille Exchange"}
+    assert message == {"title": "2 nouvelles alertes", "body": "Faille Exchange, et 1 autre"}
     assert state == sent
     assert decide(sent, at(13), PREFS, [alert("X")], 1)[0]["title"] == "1 nouvelle alerte"
 
@@ -74,3 +75,13 @@ def test_custom_window_delays_summary_and_alerts():
 def test_same_alert_not_counted_twice_and_bad_state_tolerated():
     _, state = decide({"pending_alerts": "oops", "pending_items": "x"}, at(23), PREFS, [alert("A"), alert("A")], 1)
     assert state == {"summary_date": None, "pending_alerts": ["A"], "pending_items": 1}
+
+
+def test_summary_names_the_alert_found_outside_the_window():
+    sent = {"summary_date": "2026-12-08", "pending_alerts": [], "pending_items": 0}
+    _, state = decide(sent, at(22, 10), PREFS, [alert("Faille Exchange")], 1)
+    message, _ = decide(state, at(7, 5, day=9), PREFS, [], 0)
+    assert message == {"title": "1 alerte à traiter", "body": "Faille Exchange"}
+    _, state = decide(sent, at(22, 10), PREFS, [alert("A"), alert("B"), alert("C")], 1)
+    assert decide(state, at(7, 5, day=9), PREFS, [], 0)[0]["body"] == "A, et 2 autres"
+    assert decide(sent, at(11), PREFS, [alert("A"), alert("B")], 0)[0]["body"] == "A, et 1 autre"

@@ -80,3 +80,16 @@ test("isSafeUrl accepts only http and https", () => {
   assert.equal(isSafeUrl("data:text/html,x"), false);
   assert.equal(isSafeUrl(null), false);
 });
+
+test("olderUnreadAlerts counts unread alerts of the previous days", async () => {
+  const { olderUnreadAlerts, isStale } = await import("../../web/js/logic.js");
+  const digests = [
+    { alerts: [{ link: "https://today" }] },
+    { alerts: [{ link: "https://late" }, { link: "https://seen" }], sections: { ia: [{ link: "https://x" }] } },
+    { alerts: [{ link: "https://old" }] },
+  ];
+  assert.equal(olderUnreadAlerts(digests, new Set(["https://seen"])), 2);
+  assert.equal(olderUnreadAlerts(digests.slice(0, 1), new Set()), 0);
+  assert.equal(isStale(0, 6 * 60 * 1000), true);
+  assert.equal(isStale(0, 4 * 60 * 1000), false);
+});

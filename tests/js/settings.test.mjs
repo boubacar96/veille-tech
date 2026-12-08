@@ -83,3 +83,10 @@ test("setNotifications keeps hours inside 7-21 and in order", () => {
   assert.throws(() => setNotifications(base(), { mode: "all", start: 19, end: 9 }), /avant/);
   assert.throws(() => setNotifications(base(), { mode: "bruit", start: 9, end: 19 }));
 });
+
+test("setNotifications refuses hours where no check ever runs", () => {
+  // Checks run at 7, 9, 11 ... 21 h: a window such as 8 h-8 h would never notify.
+  assert.throws(() => setNotifications(base(), { mode: "alerts", start: 8, end: 8 }), /vérification/);
+  assert.deepEqual(setNotifications(base(), { mode: "alerts", start: 8, end: 9 }).notifications,
+    { mode: "alerts", start: 8, end: 9 });
+});

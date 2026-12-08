@@ -30,6 +30,22 @@ export function unreadCount(digests, readLinks) {
   return unread.size;
 }
 
+/** Unread alerts of the days before the latest one: found late the evening before, for instance. */
+export function olderUnreadAlerts(digests, readLinks) {
+  const unread = new Set();
+  for (const digest of digests.slice(1)) {
+    for (const alert of digest?.alerts ?? []) {
+      if (!readLinks.has(alert.link)) unread.add(alert.link);
+    }
+  }
+  return unread.size;
+}
+
+/** Data loaded more than 5 minutes ago is fetched again when the app comes back to the front. */
+export function isStale(loadedAt, now) {
+  return now - loadedAt > 5 * 60 * 1000;
+}
+
 export function categoryLabel(categories, id) {
   const found = (categories ?? []).find((category) => category.id === id);
   if (!found) return "Autres";
@@ -160,5 +176,8 @@ export function setNotifications(settings, { mode, start, end }) {
     throw new Error("Les heures vont de 7 h à 21 h.");
   }
   if (start > end) throw new Error("Le début doit être avant la fin.");
+  if (start === end && start % 2 === 0) {
+    throw new Error("Aucune vérification n'a lieu à cette heure-là : elles passent à 7 h, 9 h, 11 h… Élargis la plage.");
+  }
   return { ...settings, notifications: { mode, start, end } };
 }

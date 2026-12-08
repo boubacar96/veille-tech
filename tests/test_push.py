@@ -65,3 +65,37 @@ def test_send_keeps_notification_while_phone_sleeps():
     calls = []
     send("T", "B", SUB, "key", sender=lambda **kw: calls.append(kw))
     assert calls[0]["ttl"] == 12 * 3600
+
+
+class Busy:
+    status_code = 503
+
+
+def test_transient_refusal_is_retried():
+    calls = []
+
+    def sender(**kwargs):
+        calls.append(kwargs)
+        if len(calls) < 3:
+            raise WebPushException("busy", response=Busy())
+
+    assert send("t", "b", SUB, "key", sender=sender, wait=lambda seconds: None) is True
+    assert len(calls) == 3
+
+
+def test_expired_subscription_is_not_retried():
+    calls = []
+
+    def sender(**kwargs):
+        calls.append(kwargs)
+        raise WebPushException("gone", response=Gone())
+
+    assert send("t", "b", SUB, "key", sender=sender, wait=lambda seconds: None) is False
+    assert len(calls) == 1
+
+
+def test_empty_subject_falls_back(monkeypatch):
+    monkeypatch.setenv("VAPID_SUBJECT", "")  # the Pages address is empty when the deploy failed
+    calls = []
+    send("t", "b", SUB, "key", sender=lambda **kw: calls.append(kw))
+    assert calls[0]["vapid_claims"]["sub"] == "https://github.com"

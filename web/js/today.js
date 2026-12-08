@@ -1,5 +1,5 @@
 // Screen « Aujourd'hui » : the state of the day, alerts first, then the user's categories.
-import { digestEntries, groupSections, unreadCount } from "./logic.js";
+import { digestEntries, groupSections, olderUnreadAlerts, unreadCount } from "./logic.js";
 import { $, app, el, entryCard, getJSON, longDate, markRead, safeLink, shortDate } from "./ui.js";
 
 // Passes run every 2 hours from 7 h to 21 h: the longest normal silence is the night.
@@ -86,6 +86,10 @@ function notices(digest, isLatest) {
   const ageHours = (Date.now() - new Date(digest.generated_at).getTime()) / 36e5;
   if (isLatest && ageHours > STALE_HOURS) {
     lines.push(`Dernière vérification : ${longDate(digest.date)}. Les suivantes ne sont pas arrivées : regarde l'onglet Actions du dépôt GitHub.`);
+  }
+  const late = isLatest ? olderUnreadAlerts([...app.digests.values()], app.read) : 0;
+  if (late > 0) {
+    lines.push(`${late} alerte${late > 1 ? "s" : ""} non lue${late > 1 ? "s" : ""} les jours précédents : touche un jour marqué d'un point, en haut.`);
   }
   if (!digest.ai) lines.push("Le résumé automatique n'a pas pu être rédigé : les titres d'origine sont affichés.");
   return lines.join(" ");

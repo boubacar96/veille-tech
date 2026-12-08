@@ -1,5 +1,5 @@
 // Entry point: loads the data, then shows one screen per tab.
-import { unreadCount } from "./logic.js";
+import { isStale, unreadCount } from "./logic.js";
 import { renderSaved } from "./saved.js";
 import { openSearch, setupSearch } from "./search.js";
 import { openSettings, setupPush, setupSettings } from "./settings.js";
@@ -45,13 +45,10 @@ async function registerWorker() {
   }
 }
 
-async function start() {
-  try {
-    app.read = await store.readSet();
-    app.saved = new Map((await store.savedList()).map((entry) => [entry.link, entry]));
-  } catch {
-    // Private browsing or storage refused: the app still works, without memory.
-  }
+let loadedAt = 0;
+
+async function loadData() {
+  loadedAt = Date.now();
   try {
     const index = await getJSON("data/index.json");
     app.index = { days: index.days ?? [], archive: index.archive ?? [] };
@@ -65,7 +62,26 @@ async function start() {
     // Without settings every article is shown under « Autres ».
   }
   await loadDigests();
+}
+
+/** Back to the front after a while (a notification was tapped, say): show what was published since. */
+async function refreshIfStale() {
+  if (document.visibilityState !== "visible" || !isStale(loadedAt, Date.now())) return;
+  await loadData();
+  route();
+  refreshCounters();
+}
+
+async function start() {
+  try {
+    app.read = await store.readSet();
+    app.saved = new Map((await store.savedList()).map((entry) => [entry.link, entry]));
+  } catch {
+    // Private browsing or storage refused: the app still works, without memory.
+  }
+  await loadData();
   app.onChange = refreshCounters;
+  document.addEventListener("visibilitychange", refreshIfStale);
   setupToday();
   setupSearch();
   setupSettings();
