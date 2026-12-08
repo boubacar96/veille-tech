@@ -1,0 +1,81 @@
+name: Veille du jour
+
+on:
+  schedule:
+    - cron: "47 6 * * *"
+      timezone: "Europe/Paris"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: veille
+  cancel-in-progress: false
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TIMEZONE: Europe/Paris
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installer
+        run: pip install -r requirements.txt
+
+      - name: Tester
+        run: python -m pytest -q
+
+      - name: Préparer le résumé
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python -m veille
+
+      - name: Clé publique des notifications
+        env:
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+        run: python -c "import json, os; json.dump({'vapidPublicKey': os.environ['VAPID_PUBLIC_KEY']}, open('web/config.json', 'w'))"
+
+      - name: Garder l'historique
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data
+          git diff --cached --quiet || git commit -m "data: résumé du $(date +%F)"
+          git push
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Notifier
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ steps.deploy.outputs.page_url }}
+        run: python -m veille.push
+
+      - name: Prévenir de l'échec
+        if: failure()
+        env:
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: https://github.com/${{ github.repository }}
+        run: pip install -q pywebpush && python -m veille.push --failure
