@@ -3,7 +3,7 @@ import json
 from pywebpush import WebPushException
 
 from veille.keys import generate
-from veille.push import message, send
+from veille.push import main, send
 
 SUB = json.dumps({"endpoint": "https://push.example/abc", "keys": {"p256dh": "x", "auth": "y"}})
 
@@ -32,9 +32,26 @@ def test_send_passes_payload():
     assert calls[0]["subscription_info"]["endpoint"] == "https://push.example/abc"
 
 
-def test_message_counts_alerts():
-    assert message({"alerts": [{}, {}]}) == ("2 alertes à traiter", "Ton résumé du jour est prêt.")
-    assert message({"alerts": []})[0] == "Rien d'urgent ce matin"
+def test_push_sends_outbox(tmp_path, monkeypatch):
+    monkeypatch.setenv("PUSH_SUBSCRIPTION", SUB)
+    monkeypatch.setenv("VAPID_PRIVATE_KEY", "key")
+    outbox = tmp_path / ".outbox.json"
+    outbox.write_text(json.dumps({"title": "1 nouvelle alerte", "body": "Faille é"}), encoding="utf-8")
+    calls = []
+    assert main([], outbox=outbox, sender=lambda **kw: calls.append(kw)) == 0
+    assert json.loads(calls[0]["data"]) == {"title": "1 nouvelle alerte", "body": "Faille é"}
+
+
+def test_push_no_outbox_sends_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("PUSH_SUBSCRIPTION", SUB)
+    monkeypatch.setenv("VAPID_PRIVATE_KEY", "key")
+    calls = []
+    assert main([], outbox=tmp_path / ".outbox.json", sender=lambda **kw: calls.append(kw)) == 0
+    (tmp_path / ".outbox.json").write_text("{oops", encoding="utf-8")
+    assert main([], outbox=tmp_path / ".outbox.json", sender=lambda **kw: calls.append(kw)) == 0
+    assert calls == []
+    assert main(["--failure"], outbox=tmp_path / "absent", sender=lambda **kw: calls.append(kw)) == 0
+    assert "échec" in json.loads(calls[0]["data"])["title"]
 
 
 def test_generated_keys_work_with_pywebpush():

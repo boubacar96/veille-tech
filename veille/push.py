@@ -1,4 +1,4 @@
-"""Send today's notification: python -m veille.push [--failure]"""
+"""Send the notification decided by the last pass: python -m veille.push [--failure]"""
 import json
 import os
 import sys
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from pywebpush import WebPushException, webpush
 
-DATA = Path(__file__).resolve().parent.parent / "web" / "data"
+OUTBOX = Path(__file__).resolve().parent.parent / ".outbox.json"  # outside web/: never published
 
 
 def send(title: str, body: str, subscription_json: str, private_key: str, sender=webpush) -> bool:
@@ -34,20 +34,25 @@ def send(title: str, body: str, subscription_json: str, private_key: str, sender
         return False
 
 
-def message(digest: dict) -> tuple[str, str]:
-    count = len(digest.get("alerts", []))
-    title = "Rien d'urgent ce matin" if count == 0 else f"{count} alerte{'s' if count > 1 else ''} à traiter"
-    return title, "Ton résumé du jour est prêt."
+def read_outbox(path: Path) -> tuple[str, str] | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        title, body = data["title"], data["body"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return (title, body) if isinstance(title, str) and isinstance(body, str) and title else None
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], outbox: Path = OUTBOX, sender=webpush) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     if "--failure" in argv:
-        title, body = "Veille tech : échec", "Le résumé du jour n'a pas pu être produit. Voir GitHub Actions."
+        found = ("Veille tech : échec", "La vérification n'a pas pu aboutir. Voir GitHub Actions.")
     else:
-        days = json.loads((DATA / "index.json").read_text(encoding="utf-8"))["days"]
-        title, body = message(json.loads((DATA / f"{days[0]}.json").read_text(encoding="utf-8")))
-    send(title, body, os.environ.get("PUSH_SUBSCRIPTION", ""), os.environ.get("VAPID_PRIVATE_KEY", ""))
+        found = read_outbox(outbox)
+    if found is None:
+        print("Rien à notifier pour ce passage.")
+        return 0
+    send(*found, os.environ.get("PUSH_SUBSCRIPTION", ""), os.environ.get("VAPID_PRIVATE_KEY", ""), sender=sender)
     return 0  # a missed notification never fails the run: the digest is already published
 
 
