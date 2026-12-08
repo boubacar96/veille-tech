@@ -293,3 +293,14 @@ def test_startup_pass_when_due(tmp_path):
     assert server.startup_pass_due(db, clock(), ZoneInfo("Europe/Paris")) is False
     late = datetime(2026, 12, 8, 22, 30, tzinfo=timezone.utc)  # 23 h 30 in Paris
     assert server.startup_pass_due(db, late, ZoneInfo("Europe/Paris")) is False
+
+
+def test_broken_unicode_is_refused_not_crashing(env):
+    client = env["client"]
+    headers = {**bearer(client), **W, "Content-Type": "application/json"}
+    current = client.get("/api/settings", headers=headers).json()
+    body = '{"settings": {"profile": {"first_name": "\\udc90"}}, "version": %d}' % current["version"]
+    assert client.put("/api/settings", content=body, headers=headers).status_code == 422
+    ops = '{"ops": [{"kind": "read", "link": "https://ex.org/\\udc90", "on": true, "at": "2026-12-08T09:00:00+00:00"}]}'
+    response = client.post("/api/marks", content=ops, headers=headers)
+    assert response.status_code == 200 and response.json()["read"] == []

@@ -1,4 +1,5 @@
 """The v3 server: API, website files and the scheduler, in one process. python -m veille.server"""
+import json
 import logging
 import os
 import sys
@@ -261,6 +262,8 @@ def create_app(config: Config, db: Database | None = None, *, start_scheduler: b
     async def _json(request: Request) -> dict:
         try:
             body = await request.json()
+            # JSON may carry lone surrogates ("\udc90") that SQLite cannot store: refuse the whole body
+            json.dumps(body, ensure_ascii=False).encode("utf-8")
         except Exception:
             return {}
         return body if isinstance(body, dict) else {}
