@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Veille tech</title>
+  <meta name="theme-color" content="#14233a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <p class="brand">Veille tech</p>
+    <nav class="days" id="days" aria-label="Jours précédents"></nav>
+  </header>
+
+  <main id="main">
+    <section class="status" id="status" aria-live="polite">
+      <p class="status-date" id="date">Chargement…</p>
+      <h1 class="status-line" id="status-line"></h1>
+    </section>
+    <p class="notice" id="notice" hidden></p>
+    <ol class="alerts" id="alerts"></ol>
+    <div id="sections"></div>
+    <aside class="tip" id="tip" hidden>
+      <h2>Le conseil du jour</h2>
+      <p id="tip-text"></p>
+      <a id="tip-link" target="_blank" rel="noopener noreferrer"></a>
+    </aside>
+    <p class="failed" id="failed" hidden></p>
+  </main>
+
+  <footer class="push" id="push" hidden>
+    <button type="button" id="push-button">Activer les notifications</button>
+    <p id="push-help" hidden>Copie ce texte dans le secret GitHub <code>PUSH_SUBSCRIPTION</code>, une seule fois.</p>
+    <textarea id="push-subscription" readonly rows="4" hidden aria-label="Abonnement aux notifications"></textarea>
+    <button type="button" id="push-copy" hidden>Copier</button>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
