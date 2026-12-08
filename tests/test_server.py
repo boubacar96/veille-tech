@@ -304,3 +304,10 @@ def test_broken_unicode_is_refused_not_crashing(env):
     ops = '{"ops": [{"kind": "read", "link": "https://ex.org/\\udc90", "on": true, "at": "2026-12-08T09:00:00+00:00"}]}'
     response = client.post("/api/marks", content=ops, headers=headers)
     assert response.status_code == 200 and response.json()["read"] == []
+
+
+def test_data_dir_writable(tmp_path):
+    assert server.data_dir_writable(tmp_path / "data") is True
+    blocker = tmp_path / "fichier"
+    blocker.write_text("x", encoding="utf-8")
+    assert server.data_dir_writable(blocker / "data") is False  # a file where the folder should be

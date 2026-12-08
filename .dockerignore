@@ -1,0 +1,16 @@
+.git
+.venv
+.superpowers
+.claude
+**/__pycache__
+**/.env*
+*.pem
+docs
+tests
+web
+app/node_modules
+app/dist
+app/.expo
+app/android
+app/ios
+app/google-services.json

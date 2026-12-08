@@ -102,6 +102,17 @@ def volume_persistent(data_dir: Path, ismount=os.path.ismount) -> bool:
     return persistent
 
 
+def data_dir_writable(data_dir: Path) -> bool:
+    try:
+        Path(data_dir).mkdir(parents=True, exist_ok=True)
+        probe = Path(data_dir) / ".ecriture"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
 def startup_pass_due(db, now: datetime, tz: ZoneInfo) -> bool:
     last = db.last_run()
     if last is None:
@@ -439,6 +450,10 @@ def main() -> int:
         config = Config.from_env()
     except ConfigError as error:
         print(f"Démarrage impossible : {error}", file=sys.stderr)
+        return 1
+    if not data_dir_writable(config.data_dir):
+        print(f"Démarrage impossible : le dossier {config.data_dir} n'est pas accessible en écriture. "
+              "Dans Coolify, monte un volume (pas un dossier de l'hôte) sur /data.", file=sys.stderr)
         return 1
     import uvicorn
     uvicorn.run(create_app(config), host="0.0.0.0", port=config.port, proxy_headers=False,

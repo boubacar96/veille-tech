@@ -1,1 +1,18 @@
-{"version": "0.0.1", "configurations": [{"name": "veille-web", "runtimeExecutable": ".venv/Scripts/python.exe", "runtimeArgs": ["-m", "http.server", "8765", "--directory", "web"], "port": 8765}]}
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "veille-server",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "veille.server"],
+      "port": 8000,
+      "env": {
+        "APP_PASSWORD": "essai-local",
+        "SECRET_KEY": "cle-locale-de-developpement",
+        "DATA_DIR": ".data-dev",
+        "WEB_DIR": "app/dist",
+        "COOKIE_SECURE": "0"
+      }
+    }
+  ]
+}

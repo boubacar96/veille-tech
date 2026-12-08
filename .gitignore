@@ -2,6 +2,12 @@
 __pycache__/
 *.pem
 .env
+.env*
 .superpowers/
-web/config.json
+app/node_modules/
+app/dist/
+app/.expo/
+google-services.json
+*service-account*.json
 .outbox.json
+.data-dev/

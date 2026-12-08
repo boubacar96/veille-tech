@@ -1,109 +1,195 @@
 # Veille tech
 
-Une application Android de veille informatique, pour un support IT passionné de tech.
+Une veille informatique en français pour un support IT passionné de tech : une
+application Android et un site web, synchronisés par ton propre serveur.
 
-Toutes les 2 heures, de 7 h à 21 h (heure de Paris), un programme lit tes sources
+Toutes les 2 heures, de 7 h à 21 h (heure de Paris), le serveur lit tes sources
 (CERT-FR, CISA, Microsoft, BleepingComputer, IT-Connect, GitHub, Hugging Face, Numerama,
-Frandroid, 9to5Google et celles que tu ajoutes), fait résumer l'essentiel en français par
-Gemini et met l'application à jour.
+Frandroid, 9to5Google et celles que tu ajoutes), fait résumer l'essentiel par Gemini et
+prévient ton téléphone quand une alerte de sécurité tombe.
 
-- **Aujourd'hui** : les alertes d'abord, avec leur fiche (gravité, failles, produits
-  touchés, quoi faire), puis tes rubriques et le conseil du jour.
-- **Rechercher** : tous les articles des 30 derniers jours, par mot-clé et par rubrique.
-- **À lire** : les articles que tu as gardés. Ils restent sur ton téléphone.
-- **Réglages** : tes rubriques, tes sources RSS, tes notifications.
+- **Aujourd'hui** : les alertes d'abord (gravité, quoi faire, « Marquer traitée »), puis
+  tes rubriques, le conseil du jour et les jours précédents.
+- **Rechercher** : tous les articles des 30 derniers jours.
+- **À lire** : les articles gardés, les mêmes sur le téléphone et sur le site.
+- **Réglages** : prénom, rubriques, sources, notifications, « Vérifier maintenant ».
 
-Tu reçois le résumé à la première vérification de la journée, puis une notification
-seulement quand une nouvelle alerte tombe.
+Le téléphone garde une copie des 7 derniers jours et fonctionne sans réseau ; ce que tu
+gardes, lis ou traites hors connexion part au retour du réseau.
 
-Ce dépôt est **public** : n'y mets jamais d'information sur ton entreprise ni de clé.
-La liste de tes sources (`config/settings.json`) est publique elle aussi.
+Ce dépôt est **public** : n'y mets jamais de mot de passe, de clé, l'adresse de ton
+serveur ni rien sur ton entreprise. Tout cela se règle dans Coolify et dans Expo.
 
-## Mise en route (une seule fois)
+## 1. Le serveur dans Coolify
 
-### 1. Clé Gemini
-1. Va sur Google AI Studio et crée une clé d'API (offre gratuite).
-2. Dans le dépôt GitHub : **Settings → Secrets and variables → Actions → New repository secret**,
-   nom `GEMINI_API_KEY`.
-3. Facultatif : une variable `GEMINI_MODEL` pour changer de modèle (par défaut `gemini-flash-latest`).
+1. Dans Coolify : **+ New → Public Repository**, colle l'adresse de ce dépôt GitHub,
+   branche `main`, **Build Pack : Dockerfile**.
+2. **Domains** : ton domaine ou un sous-domaine (par exemple `veille.` suivi de ton
+   domaine), en `https://`. Coolify obtient le certificat tout seul.
+3. **Ports Exposes** : `8000`.
+4. **Persistent Storage → + Add → Volume** : nom `veille-data`, chemin de destination
+   `/data`. Choisis bien un *volume* et pas un dossier de l'hôte : sans lui, tout est
+   perdu à chaque déploiement (le serveur le signale dans les Réglages).
+5. **Environment Variables** :
 
-Le programme interroge Gemini au plus 8 fois par jour, et pas du tout quand il n'y a rien
-de neuf. Si le quota gratuit est dépassé, les titres d'origine s'affichent à la place.
+   | Variable | Valeur |
+   |---|---|
+   | `APP_PASSWORD` | le mot de passe de l'application (long, à toi seul) |
+   | `SECRET_KEY` | une clé aléatoire, voir la commande ci-dessous |
+   | `GEMINI_API_KEY` | facultatif : clé de Google AI Studio (offre gratuite) |
+   | `GEMINI_MODEL` | facultatif, par défaut `gemini-flash-latest` |
+   | `TRUSTED_PROXIES` | `1` (le proxy de Coolify) |
+   | `EXPO_ACCESS_TOKEN` | facultatif, seulement si tu actives la « sécurité renforcée des notifications » dans ton compte Expo |
 
-### 2. Clés de notification
-Sur ton PC, dans ce dossier :
+   Pour `SECRET_KEY`, sur ton PC :
 
+   ```powershell
+   .venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+
+   Changer `APP_PASSWORD` déconnecte tous les appareils.
+6. **Health Check** : activé, chemin `/healthz`, port `8000`. Le serveur répond « ko »
+   si aucun passage n'a réussi depuis 14 heures ; Coolify le redémarre alors.
+7. **Notifications** de Coolify (e-mail, Discord, Telegram…) : active au moins les
+   échecs de déploiement et de contrôle de santé.
+8. **Deploy**. Les déploiements suivants se font tout seuls à chaque `push` sur `main`
+   (« Auto Deploy », activé par défaut pour un dépôt public suivi par Coolify).
+
+Ouvre ensuite ton adresse dans le navigateur : la page de connexion s'affiche, et le
+premier résumé arrive une à deux minutes après le premier démarrage.
+
+## 2. Firebase (pour les notifications Android)
+
+Expo passe par Firebase pour réveiller le téléphone. Gratuit.
+
+1. Sur la console Firebase : **Ajouter un projet** (Google Analytics inutile).
+2. **Ajouter une application → Android**, nom de paquet `fr.veilletech.app` (ou celui
+   que tu choisis dans `ANDROID_PACKAGE`, voir plus bas).
+3. Télécharge `google-services.json`. **Ne le mets jamais dans le dépôt.**
+4. **Paramètres du projet → Comptes de service → Générer une nouvelle clé privée** :
+   un fichier JSON de compte de service. Lui non plus ne va jamais dans le dépôt.
+
+## 3. L'application Android (APK)
+
+Il faut un compte Expo gratuit (expo.dev) et Node.js sur le PC.
+
+```powershell
+npm install -g eas-cli
 ```
-.venv\Scripts\python -m veille.keys
+
+```powershell
+cd app
 ```
 
-- La clé privée va dans le **secret** `VAPID_PRIVATE_KEY`.
-- La clé publique va dans une **variable** (onglet *Variables*) `VAPID_PUBLIC_KEY`.
+```powershell
+npm ci
+```
 
-### 3. Publication
-**Settings → Pages → Source : GitHub Actions.** Puis **Actions → Veille tech → Run workflow**.
-L'adresse de l'application s'affiche à la fin de l'exécution.
+```powershell
+eas login
+```
 
-### 4. Sur ton Android
-1. Ouvre l'adresse dans Chrome, menu **⋮ → Ajouter à l'écran d'accueil**.
-2. Ouvre l'application, onglet **Réglages**, touche **Activer les notifications**, puis **Copier**.
-3. Colle le texte dans le secret `PUSH_SUBSCRIPTION`.
-4. Relance le workflow : la notification doit arriver.
+```powershell
+eas init
+```
 
-Si tu réinstalles l'application ou changes de téléphone, refais l'étape 4.
+`eas init` crée le projet sur ton compte et affiche son identifiant (`projectId`). Comme
+la configuration (`app.config.ts`) ne contient rien de personnel, il te demande de
+l'ajouter toi-même : réponds non, et range plutôt ces valeurs dans les variables d'EAS
+(remplace les valeurs entre chevrons) :
 
-### 5. Jeton pour modifier les réglages depuis le téléphone
-L'application enregistre tes rubriques et tes sources dans `config/settings.json`. Pour
-cela elle a besoin d'un jeton GitHub **limité à ce seul dépôt**.
+```powershell
+eas env:set --name EAS_PROJECT_ID --value <projectId> --environment preview --visibility plaintext
+```
 
-1. Sur GitHub : **Settings (ton compte) → Developer settings → Personal access tokens →
-   Fine-grained tokens → Generate new token**.
-2. **Repository access** : *Only select repositories*, puis ce dépôt uniquement.
-3. **Permissions → Repository permissions → Contents : Read and write.** Rien d'autre.
-4. **Expiration** : 1 an au plus. Note la date : il faudra en créer un nouveau.
-5. Copie le jeton, ouvre l'application, onglet **Réglages**, colle-le dans **Jeton GitHub**
-   et touche **Enregistrer le jeton**.
+```powershell
+eas env:set --name EXPO_OWNER --value <ton-compte-expo> --environment preview --visibility plaintext
+```
 
-Le jeton reste sur ton téléphone et n'est envoyé qu'à GitHub. Il ne donne accès qu'aux
-fichiers de ce dépôt. Si tu perds ton téléphone, supprime le jeton sur GitHub.
-À savoir : il est rangé avec les données du site `ton-nom.github.io`. Si tu publies
-d'autres sites sous ce même nom, ne lui donne pas accès à d'autres dépôts.
+Facultatif, pour un autre nom de paquet que `fr.veilletech.app` (le même que dans Firebase) :
 
-Sans jeton, l'application fonctionne normalement ; seuls les réglages sont en lecture seule.
+```powershell
+eas env:set --name ANDROID_PACKAGE --value <nom.de.paquet> --environment preview --visibility plaintext
+```
 
-## Réglages
-- **Rubriques** : ajoute, renomme, ordonne, supprime. Une rubrique non suivie n'est plus
-  collectée. Les alertes CERT-FR et CISA arrivent toujours.
-- **Sources** : colle l'adresse d'un flux RSS. Si l'application ne peut pas le lire
-  elle-même, il est vérifié au passage suivant ; une source en panne est signalée.
-- **Notifications** : « Alertes seulement » ou « Tout », et la plage horaire (entre 7 h et 21 h).
-  Une alerte trouvée hors plage est annoncée à la vérification suivante dans la plage.
+Puis, sur expo.dev, dans ton projet :
 
-Un changement est pris en compte à la vérification suivante, donc en 2 heures au plus.
-Tu peux aussi modifier `config/settings.json` directement sur GitHub : un fichier invalide
-est remplacé par les réglages par défaut, et l'application te le dit.
+- **Environment variables → Add variable** : nom `GOOGLE_SERVICES_JSON`, type
+  **File**, environnement **preview**, visibilité **Secret**, et dépose
+  `google-services.json`.
+- **Credentials → Android → fr.veilletech.app → Service credentials → FCM V1 service
+  account key → Add a service account key** : dépose le fichier du compte de service.
+  (Même chose en ligne de commande : `eas credentials`, Android, Google Service Account,
+  « Push Notifications (FCM V1) ».)
 
-D'autres réglages se font dans le code :
-- Conseils du jour : `config/tips.json`, chacun avec sa source.
-- Produits qui déclenchent une alerte : `PRODUCTS` dans `veille/triage.py`.
-- Heures de passage : `cron` dans `.github/workflows/veille.yml`.
+Les options de `eas` changent d'une version à l'autre : en cas de doute,
+`eas env:set --help`.
+
+Construction (dans les serveurs d'Expo, une dizaine de minutes) :
+
+```powershell
+eas build -p android --profile preview
+```
+
+À la fin, EAS donne un lien et un QR code vers le fichier `.apk`. Ouvre-le sur le
+téléphone et autorise l'installation depuis cette source quand Android le demande.
+Google durcit les règles d'installation hors Play Store : si Android refuse, consulte
+la page « Install apps » d'Expo et l'aide Android du moment avant d'insister.
+
+Si `eas build` ne trouve pas l'identifiant du projet, définis aussi les variables dans
+la fenêtre PowerShell avant de relancer :
+
+```powershell
+$env:EAS_PROJECT_ID = "<projectId>"; $env:EXPO_OWNER = "<ton-compte-expo>"
+```
+
+## 4. Première connexion
+
+- **Téléphone** : « Adresse de ton serveur » (ton domaine, `https://` est ajouté tout
+  seul) et le mot de passe. Le même APK marche avec n'importe quel serveur.
+- **Site** : ouvre ton adresse, entre le mot de passe.
+- Puis **Réglages → Notifications → Activer sur cet appareil**, sur chaque appareil.
+
+## 5. Mises à jour
+
+- **Serveur et site** : un `push` sur `main` suffit, Coolify reconstruit.
+- **Application Android** : relance `eas build -p android --profile preview` et
+  installe le nouvel APK par-dessus l'ancien (les favoris sont sur le serveur, rien ne
+  se perd).
 
 ## En cas de souci
-- **Pas de résumé** : l'application affiche un avertissement ; regarde l'onglet **Actions**.
-  Un échec t'est notifié le matin, pas à chaque passage.
-- **« Abonnement expiré »** dans les journaux : refais l'étape 4.
-- **« GitHub refuse le jeton »** : il a expiré ou n'a pas le droit *Contents* ; refais l'étape 5.
-- **« Les réglages ont changé ailleurs »** : le fichier a été modifié sur GitHub entre-temps.
-  Tes modifications n'ont pas été enregistrées ; l'application a relu la version à jour : refais-les.
-- **Titres en anglais non résumés** : Gemini était indisponible ou la clé manque.
-- GitHub peut retarder une exécution planifiée de quelques dizaines de minutes.
-- Favoris et articles lus sont liés à ce téléphone : ils ne suivent pas sur un autre appareil.
 
-## Développement
-```
+- **Page « Serveur injoignable »** : le conteneur est-il démarré dans Coolify ? Lis ses
+  journaux (*Logs*).
+- **Le conteneur refuse de démarrer** : le journal dit pourquoi (variable manquante,
+  `/data` non accessible en écriture : il faut un volume, pas un dossier de l'hôte).
+- **Avertissement « volume non persistant »** dans les Réglages : ajoute le volume
+  `/data` (étape 1.4) puis redéploie.
+- **Pas de notification sur le téléphone** : Réglages → Notifications → Activer sur cet
+  appareil ; vérifie `google-services.json` et la clé FCM V1 dans Expo ; une
+  notification refusée est réessayée au passage suivant.
+- **Résumés en anglais ou bruts** : clé Gemini absente ou quota gratuit dépassé ; les
+  titres d'origine sont affichés à la place.
+- **Mot de passe oublié** : change `APP_PASSWORD` dans Coolify et redéploie.
+
+## Développement local
+
+```powershell
 python -m venv .venv
-.venv\Scripts\pip install -r requirements-dev.txt
-.venv\Scripts\python -m pytest
-node --test "tests/js/*.test.mjs"
-.venv\Scripts\python -m veille
 ```
+
+```powershell
+.venv\Scripts\pip install -r requirements-dev.txt
+```
+
+```powershell
+.venv\Scripts\python -m pytest -q
+```
+
+```powershell
+cd app; npm ci; npx jest; npx tsc --noEmit; npx expo export -p web
+```
+
+Le serveur local (configuration « veille-server » de `.claude/launch.json`) sert
+`app/dist` sur le port 8000 avec le mot de passe de développement `essai-local`, les
+données dans `.data-dev/`.
