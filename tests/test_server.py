@@ -328,3 +328,21 @@ def test_data_dir_writable(tmp_path):
     blocker = tmp_path / "fichier"
     blocker.write_text("x", encoding="utf-8")
     assert server.data_dir_writable(blocker / "data") is False  # a file where the folder should be
+
+
+def test_new_catalogue_added_to_a_running_server(tmp_path):
+    from test_settings import first_catalogue
+    db = Database(tmp_path / "data" / "veille.db")
+    db.save_settings(first_catalogue(), 0)
+    server.create_app(make_config(tmp_path), db, start_scheduler=False)
+    settings, version = db.get_settings()
+    assert version == 2 and db.get_state("catalogue") == 2
+    assert any(s["url"] == "https://www.zataz.com/feed/" for s in settings["sources"])
+    server.create_app(make_config(tmp_path), db, start_scheduler=False)  # restart: nothing more
+    assert db.get_settings()[1] == 2
+
+
+def test_fresh_server_marks_catalogue_without_saving(tmp_path):
+    db = Database(tmp_path / "data" / "veille.db")
+    server.create_app(make_config(tmp_path), db, start_scheduler=False)
+    assert db.get_settings()[1] == 0 and db.get_state("catalogue") == 2

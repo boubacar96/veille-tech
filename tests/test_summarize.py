@@ -35,7 +35,7 @@ def test_links_come_from_items():
                                 "link": "https://ex.org/0", "source": "Src",
                                 "severity": "Alerte CERT-FR", "cves": [], "products": []}
     assert out["sections"]["dev"][0]["link"] == "https://ex.org/1"
-    assert list(out["sections"]) == ["securite", "systeme", "ia", "dev", "maintenance", "mobile"]
+    assert list(out["sections"]) == ["securite", "systeme", "ia", "dev", "maintenance", "mobile", "cloud", "actu"]
 
 
 def test_unknown_id_dropped():
@@ -147,3 +147,13 @@ def test_fallback_uses_source_category():
     out = summarize([], others, lambda p: "oops", cats("dev"))
     assert out["sections"] == {"dev": [{"title": "Titre 1", "summary": "Texte 1", "action": "",
                                         "link": "https://ex.org/1", "source": "Src"}]}
+
+
+def test_busy_category_does_not_crowd_out_the_others():
+    from veille.summarize import MAX_ARTICLES, _numbered
+    busy = [item(i, "actu") for i in range(100, 200)]
+    quiet = [item(i, "ia") for i in range(1, 6)] + [item(i, "cloud") for i in range(6, 9)]
+    picked = _numbered([ALERT], busy + quiet)
+    assert len(picked) == MAX_ARTICLES and picked[0] is ALERT
+    assert all(it in picked for it in quiet)
+    assert [it for it in picked if it.category == "actu"] == busy[:MAX_ARTICLES - 1 - len(quiet)]

@@ -36,6 +36,18 @@
       "name": "Mobile",
       "emoji": "📱",
       "followed": true
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud & réseau",
+      "emoji": "☁️",
+      "followed": true
+    },
+    {
+      "id": "actu",
+      "name": "Actu tech",
+      "emoji": "📰",
+      "followed": true
     }
   ],
   "sources": [
@@ -109,6 +121,270 @@
       "name": "9to5Google",
       "url": "https://9to5google.com/feed/",
       "category": "mobile",
+      "kind": "news"
+    },
+    {
+      "name": "Zataz",
+      "url": "https://www.zataz.com/feed/",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "Cybermalveillance.gouv.fr",
+      "url": "https://www.cybermalveillance.gouv.fr/feed/atom-flux-actualites",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "Le Monde Informatique Sécurité",
+      "url": "https://www.lemondeinformatique.fr/flux-rss/thematique/securite/rss.xml",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "The Hacker News",
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "Krebs on Security",
+      "url": "https://krebsonsecurity.com/feed/",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "SANS Internet Storm Center",
+      "url": "https://isc.sans.edu/rssfeed_full.xml",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "Cisco Talos",
+      "url": "https://blog.talosintelligence.com/rss/",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "Dark Reading",
+      "url": "https://www.darkreading.com/rss.xml",
+      "category": "securite",
+      "kind": "news"
+    },
+    {
+      "name": "LinuxFr",
+      "url": "https://linuxfr.org/news.atom",
+      "category": "systeme",
+      "kind": "news"
+    },
+    {
+      "name": "Neowin",
+      "url": "https://www.neowin.net/news/rss/",
+      "category": "systeme",
+      "kind": "news"
+    },
+    {
+      "name": "Windows Latest",
+      "url": "https://www.windowslatest.com/feed/",
+      "category": "systeme",
+      "kind": "news"
+    },
+    {
+      "name": "Born's Tech and Windows World",
+      "url": "https://borncity.com/win/feed/",
+      "category": "systeme",
+      "kind": "news"
+    },
+    {
+      "name": "Ubuntu Blog",
+      "url": "https://ubuntu.com/blog/feed",
+      "category": "systeme",
+      "kind": "news"
+    },
+    {
+      "name": "Red Hat Blog",
+      "url": "https://www.redhat.com/en/rss/blog",
+      "category": "systeme",
+      "kind": "news"
+    },
+    {
+      "name": "AWS Nouveautés",
+      "url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/",
+      "category": "cloud",
+      "kind": "news"
+    },
+    {
+      "name": "Azure Updates",
+      "url": "https://www.microsoft.com/releasecommunications/api/v2/azure/rss",
+      "category": "cloud",
+      "kind": "news"
+    },
+    {
+      "name": "Google Cloud Blog",
+      "url": "https://cloudblog.withgoogle.com/rss/",
+      "category": "cloud",
+      "kind": "news"
+    },
+    {
+      "name": "Cloudflare Blog",
+      "url": "https://blog.cloudflare.com/rss/",
+      "category": "cloud",
+      "kind": "news"
+    },
+    {
+      "name": "Docker Blog",
+      "url": "https://www.docker.com/blog/feed/",
+      "category": "cloud",
+      "kind": "news"
+    },
+    {
+      "name": "Kubernetes Blog",
+      "url": "https://kubernetes.io/feed.xml",
+      "category": "cloud",
+      "kind": "news"
+    },
+    {
+      "name": "ActuIA",
+      "url": "https://www.actuia.com/feed/",
+      "category": "ia",
+      "kind": "news"
+    },
+    {
+      "name": "OpenAI",
+      "url": "https://openai.com/news/rss.xml",
+      "category": "ia",
+      "kind": "news"
+    },
+    {
+      "name": "Google AI",
+      "url": "https://blog.google/technology/ai/rss/",
+      "category": "ia",
+      "kind": "news"
+    },
+    {
+      "name": "The Decoder",
+      "url": "https://the-decoder.com/feed/",
+      "category": "ia",
+      "kind": "news"
+    },
+    {
+      "name": "MIT Technology Review IA",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+      "category": "ia",
+      "kind": "news"
+    },
+    {
+      "name": "Developpez.com",
+      "url": "https://www.developpez.com/index/rss",
+      "category": "dev",
+      "kind": "news"
+    },
+    {
+      "name": "Hacker News",
+      "url": "https://hnrss.org/frontpage",
+      "category": "dev",
+      "kind": "news"
+    },
+    {
+      "name": "Stack Overflow Blog",
+      "url": "https://stackoverflow.blog/feed/",
+      "category": "dev",
+      "kind": "news"
+    },
+    {
+      "name": "Python Insider",
+      "url": "https://blog.python.org/feeds/posts/default",
+      "category": "dev",
+      "kind": "news"
+    },
+    {
+      "name": "Korben",
+      "url": "https://korben.info/feed",
+      "category": "maintenance",
+      "kind": "news"
+    },
+    {
+      "name": "Tom's Hardware FR",
+      "url": "https://www.tomshardware.fr/feed/",
+      "category": "maintenance",
+      "kind": "news"
+    },
+    {
+      "name": "Les Numériques",
+      "url": "https://www.lesnumeriques.com/rss.xml",
+      "category": "maintenance",
+      "kind": "news"
+    },
+    {
+      "name": "How-To Geek",
+      "url": "https://www.howtogeek.com/feed/",
+      "category": "maintenance",
+      "kind": "news"
+    },
+    {
+      "name": "gHacks",
+      "url": "https://www.ghacks.net/feed/",
+      "category": "maintenance",
+      "kind": "news"
+    },
+    {
+      "name": "Phonandroid",
+      "url": "https://www.phonandroid.com/feed",
+      "category": "mobile",
+      "kind": "news"
+    },
+    {
+      "name": "Android Developers Blog",
+      "url": "https://android-developers.googleblog.com/feeds/posts/default",
+      "category": "mobile",
+      "kind": "news"
+    },
+    {
+      "name": "9to5Mac",
+      "url": "https://9to5mac.com/feed/",
+      "category": "mobile",
+      "kind": "news"
+    },
+    {
+      "name": "Android Authority",
+      "url": "https://www.androidauthority.com/feed/",
+      "category": "mobile",
+      "kind": "news"
+    },
+    {
+      "name": "Next",
+      "url": "https://next.ink/feed/",
+      "category": "actu",
+      "kind": "news"
+    },
+    {
+      "name": "01net",
+      "url": "https://www.01net.com/feed/",
+      "category": "actu",
+      "kind": "news"
+    },
+    {
+      "name": "Clubic",
+      "url": "https://www.clubic.com/feed/news.rss",
+      "category": "actu",
+      "kind": "news"
+    },
+    {
+      "name": "Journal du Geek",
+      "url": "https://www.journaldugeek.com/feed/",
+      "category": "actu",
+      "kind": "news"
+    },
+    {
+      "name": "The Verge",
+      "url": "https://www.theverge.com/rss/index.xml",
+      "category": "actu",
+      "kind": "news"
+    },
+    {
+      "name": "Ars Technica",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "category": "actu",
       "kind": "news"
     }
   ],

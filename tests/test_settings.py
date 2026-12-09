@@ -1,7 +1,7 @@
 import copy
 import json
 
-from veille.settings import DEFAULTS, active_sources, load_settings
+from veille.settings import DEFAULTS, active_sources, load_settings, validate_settings
 
 
 def write(tmp_path, data):
@@ -17,8 +17,9 @@ def custom(**changes):
 def test_missing_file_gives_defaults(tmp_path):
     settings, warnings = load_settings(tmp_path / "absent.json")
     assert settings == DEFAULTS
-    assert [c["id"] for c in settings["categories"]] == ["securite", "systeme", "ia", "dev", "maintenance", "mobile"]
-    assert len(settings["sources"]) == 12
+    assert [c["id"] for c in settings["categories"]] == ["securite", "systeme", "ia", "dev", "maintenance", "mobile",
+                                                         "cloud", "actu"]
+    assert len(settings["sources"]) == 56
     assert warnings == ["Réglages illisibles : valeurs par défaut utilisées."]
 
 
@@ -77,7 +78,8 @@ def test_unfollowed_category_skipped_but_alerts_kept():
     for category in settings["categories"]:
         category["followed"] = category["id"] == "ia"
     kept = active_sources(settings)
-    assert {s["name"] for s in kept} == {"CERT-FR alertes", "CISA KEV", "Hugging Face", "Numerama"}
+    assert {s["name"] for s in kept} == {"CERT-FR alertes", "CISA KEV", "Hugging Face", "Numerama", "ActuIA", "OpenAI",
+                                         "Google AI", "The Decoder", "MIT Technology Review IA"}
 
 
 def test_url_scheme_case_matches_the_app(tmp_path):
@@ -103,3 +105,45 @@ def test_profile_first_name_validated():
     settings, warnings = validate_settings(custom(profile="oops"))
     assert settings["profile"] == {"first_name": ""}
     assert validate_settings({"categories": []})[0]["categories"] == DEFAULTS["categories"]
+
+
+def first_catalogue():
+    """Settings as a server started before the second catalogue saved them, then changed by hand."""
+    from veille.settings import ADDITIONS
+    new_urls = {s["url"] for s in ADDITIONS[2]["sources"]}
+    new_ids = {c["id"] for c in ADDITIONS[2]["categories"]}
+    settings = copy.deepcopy(DEFAULTS)
+    settings["sources"] = [s for s in settings["sources"] if s["url"] not in new_urls and s["name"] != "Numerama"]
+    settings["sources"].append({"name": "Mon flux", "url": "https://moi.example/feed", "category": "dev", "kind": "news"})
+    settings["categories"] = [c for c in settings["categories"] if c["id"] not in new_ids]
+    for c in settings["categories"]:
+        if c["id"] == "mobile":
+            c["followed"] = False
+    return settings
+
+
+def test_upgrade_adds_new_catalogue_once_and_keeps_choices():
+    from veille.settings import ADDITIONS, CATALOGUE, upgrade_catalogue
+    assert CATALOGUE == 2 and len(ADDITIONS[2]["sources"]) == 44
+    old = first_catalogue()
+    new, changed = upgrade_catalogue(old, 1)
+    assert changed
+    urls = [s["url"] for s in new["sources"]]
+    assert len(urls) == len(set(urls))
+    assert {s["url"] for s in ADDITIONS[2]["sources"]} <= set(urls)
+    assert "https://www.numerama.com/feed/" not in urls  # removed by the owner: not offered again
+    assert "https://moi.example/feed" in urls
+    ids = [c["id"] for c in new["categories"]]
+    assert ids[-2:] == ["cloud", "actu"]
+    assert next(c for c in new["categories"] if c["id"] == "mobile")["followed"] is False
+    assert validate_settings(new)[1] == []
+    assert upgrade_catalogue(new, 2) == (new, False)
+
+
+def test_upgrade_does_not_duplicate_a_source_added_by_hand():
+    from veille.settings import upgrade_catalogue
+    old = first_catalogue()
+    old["sources"].append({"name": "Zataz perso", "url": "https://www.zataz.com/feed/", "category": "securite",
+                           "kind": "news"})
+    new, _ = upgrade_catalogue(old, 1)
+    assert [s["name"] for s in new["sources"] if "zataz" in s["url"]] == ["Zataz perso"]

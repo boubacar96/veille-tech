@@ -18,7 +18,7 @@ from veille.deliver import check_receipts, notify_after_pass, vapid_keys
 from veille.netguard import probe_feed
 from veille.run import run_pass
 from veille.search import search
-from veille.settings import validate_settings
+from veille.settings import CATALOGUE, upgrade_catalogue, validate_settings
 
 VERSION = "3.0.0"
 SLOTS = range(7, 22, 2)  # 7 h 05, 9 h 05 … 21 h 05
@@ -221,12 +221,29 @@ def _parse_at(value, now: datetime) -> datetime | None:
     return min(at.astimezone(timezone.utc), now)  # a phone with a clock in the future cannot lock a mark
 
 
+def upgrade_settings(db: Database) -> None:
+    """New default sources reach a server started before them, once; the owner's choices stay."""
+    done = db.get_state("catalogue", 1)
+    if done >= CATALOGUE:
+        return
+    settings, version = db.get_settings()
+    if version > 0:  # saved settings: add what is new to them
+        upgraded, changed = upgrade_catalogue(settings, done)
+        if changed:
+            try:
+                db.save_settings(upgraded, version)
+            except StaleSettings:
+                return  # changed at the same moment: tried again at the next start
+    db.set_state("catalogue", CATALOGUE)
+
+
 def create_app(config: Config, db: Database | None = None, *, start_scheduler: bool = True,
                clock=lambda: datetime.now(timezone.utc), pass_runner=None) -> FastAPI:
     tz = ZoneInfo(config.timezone)
     persistent = volume_persistent(config.data_dir) if db is None else True
     db = db or Database(Path(config.data_dir) / "veille.db")
     vapid_keys(db)  # created on the first start, kept on the volume
+    upgrade_settings(db)
     scheduler = Scheduler(db, tz, clock, pass_runner or default_pass(tz))
     limiter = auth.LoginLimiter(clock=clock)
     expected = auth.fingerprint(config.password, config.secret)

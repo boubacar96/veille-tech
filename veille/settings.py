@@ -23,6 +23,86 @@ def _source(name: str, url: str, category: str, kind: str = "news") -> dict:
     return {"name": name, "url": url, "category": category, "kind": kind}
 
 
+# Each catalogue adds sources once to servers started before it; what the owner removed is not offered again.
+CATALOGUE = 2
+ADDITIONS: dict[int, dict] = {
+    2: {
+        "categories": [
+            _category("cloud", "Cloud & réseau", "☁️"),
+            _category("actu", "Actu tech", "📰"),
+        ],
+        "sources": [
+            _source("Zataz", "https://www.zataz.com/feed/", "securite"),
+            _source("Cybermalveillance.gouv.fr",
+                    "https://www.cybermalveillance.gouv.fr/feed/atom-flux-actualites", "securite"),
+            _source("Le Monde Informatique Sécurité",
+                    "https://www.lemondeinformatique.fr/flux-rss/thematique/securite/rss.xml", "securite"),
+            _source("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", "securite"),
+            _source("Krebs on Security", "https://krebsonsecurity.com/feed/", "securite"),
+            _source("SANS Internet Storm Center", "https://isc.sans.edu/rssfeed_full.xml", "securite"),
+            _source("Cisco Talos", "https://blog.talosintelligence.com/rss/", "securite"),
+            _source("Dark Reading", "https://www.darkreading.com/rss.xml", "securite"),
+            _source("LinuxFr", "https://linuxfr.org/news.atom", "systeme"),
+            _source("Neowin", "https://www.neowin.net/news/rss/", "systeme"),
+            _source("Windows Latest", "https://www.windowslatest.com/feed/", "systeme"),
+            _source("Born's Tech and Windows World", "https://borncity.com/win/feed/", "systeme"),
+            _source("Ubuntu Blog", "https://ubuntu.com/blog/feed", "systeme"),
+            _source("Red Hat Blog", "https://www.redhat.com/en/rss/blog", "systeme"),
+            _source("AWS Nouveautés", "https://aws.amazon.com/about-aws/whats-new/recent/feed/", "cloud"),
+            _source("Azure Updates", "https://www.microsoft.com/releasecommunications/api/v2/azure/rss", "cloud"),
+            _source("Google Cloud Blog", "https://cloudblog.withgoogle.com/rss/", "cloud"),
+            _source("Cloudflare Blog", "https://blog.cloudflare.com/rss/", "cloud"),
+            _source("Docker Blog", "https://www.docker.com/blog/feed/", "cloud"),
+            _source("Kubernetes Blog", "https://kubernetes.io/feed.xml", "cloud"),
+            _source("ActuIA", "https://www.actuia.com/feed/", "ia"),
+            _source("OpenAI", "https://openai.com/news/rss.xml", "ia"),
+            _source("Google AI", "https://blog.google/technology/ai/rss/", "ia"),
+            _source("The Decoder", "https://the-decoder.com/feed/", "ia"),
+            _source("MIT Technology Review IA",
+                    "https://www.technologyreview.com/topic/artificial-intelligence/feed", "ia"),
+            _source("Developpez.com", "https://www.developpez.com/index/rss", "dev"),
+            _source("Hacker News", "https://hnrss.org/frontpage", "dev"),
+            _source("Stack Overflow Blog", "https://stackoverflow.blog/feed/", "dev"),
+            _source("Python Insider", "https://blog.python.org/feeds/posts/default", "dev"),
+            _source("Korben", "https://korben.info/feed", "maintenance"),
+            _source("Tom's Hardware FR", "https://www.tomshardware.fr/feed/", "maintenance"),
+            _source("Les Numériques", "https://www.lesnumeriques.com/rss.xml", "maintenance"),
+            _source("How-To Geek", "https://www.howtogeek.com/feed/", "maintenance"),
+            _source("gHacks", "https://www.ghacks.net/feed/", "maintenance"),
+            _source("Phonandroid", "https://www.phonandroid.com/feed", "mobile"),
+            _source("Android Developers Blog", "https://android-developers.googleblog.com/feeds/posts/default",
+                    "mobile"),
+            _source("9to5Mac", "https://9to5mac.com/feed/", "mobile"),
+            _source("Android Authority", "https://www.androidauthority.com/feed/", "mobile"),
+            _source("Next", "https://next.ink/feed/", "actu"),
+            _source("01net", "https://www.01net.com/feed/", "actu"),
+            _source("Clubic", "https://www.clubic.com/feed/news.rss", "actu"),
+            _source("Journal du Geek", "https://www.journaldugeek.com/feed/", "actu"),
+            _source("The Verge", "https://www.theverge.com/rss/index.xml", "actu"),
+            _source("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "actu"),
+        ],
+    },
+}
+
+
+def upgrade_catalogue(settings: dict, done: int) -> tuple[dict, bool]:
+    """Adds the catalogues after `done` to saved settings; sources and categories already there are kept as is."""
+    new = copy.deepcopy(settings)
+    changed = False
+    for number in sorted(n for n in ADDITIONS if n > done):
+        ids = {c.get("id") for c in new.get("categories", []) if isinstance(c, dict)}
+        urls = {s.get("url") for s in new.get("sources", []) if isinstance(s, dict)}
+        for category in ADDITIONS[number]["categories"]:
+            if category["id"] not in ids:
+                new.setdefault("categories", []).append(copy.deepcopy(category))
+                changed = True
+        for source in ADDITIONS[number]["sources"]:
+            if source["url"] not in urls:
+                new.setdefault("sources", []).append(copy.deepcopy(source))
+                changed = True
+    return (new, True) if changed else (settings, False)
+
+
 DEFAULTS: dict = {
     "version": 1,
     "categories": [
@@ -32,7 +112,7 @@ DEFAULTS: dict = {
         _category("dev", "Développement", "💻"),
         _category("maintenance", "Maintenance", "🔧"),
         _category("mobile", "Mobile", "📱"),
-    ],
+    ] + ADDITIONS[2]["categories"],
     "sources": [
         _source("CERT-FR alertes", "https://www.cert.ssi.gouv.fr/alerte/feed/", "securite", "certfr_alert"),
         _source("CERT-FR avis", "https://www.cert.ssi.gouv.fr/avis/feed/", "securite"),
@@ -48,7 +128,7 @@ DEFAULTS: dict = {
         _source("Numerama", "https://www.numerama.com/feed/", "ia"),
         _source("Frandroid", "https://www.frandroid.com/feed", "mobile"),
         _source("9to5Google", "https://9to5google.com/feed/", "mobile"),
-    ],
+    ] + ADDITIONS[2]["sources"],
     "notifications": {"mode": "alerts", "start": 7, "end": 21},
     "profile": {"first_name": ""},
 }

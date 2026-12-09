@@ -3,9 +3,10 @@
 Une veille informatique en français pour un support IT passionné de tech : une
 application Android et un site web, synchronisés par ton propre serveur.
 
-Toutes les 2 heures, de 7 h à 21 h (heure de Paris), le serveur lit tes sources
-(CERT-FR, CISA, Microsoft, BleepingComputer, IT-Connect, GitHub, Hugging Face, Numerama,
-Frandroid, 9to5Google et celles que tu ajoutes), fait résumer l'essentiel par Gemini et
+Toutes les 2 heures, de 7 h à 21 h (heure de Paris), le serveur lit 56 sources réparties
+en 8 rubriques (sécurité, système, cloud et réseau, IA, développement, maintenance, mobile,
+actu tech : CERT-FR, CISA, Microsoft, Zataz, LinuxFr, Korben, Next, The Hacker News…) et
+celles que tu ajoutes, fait résumer l'essentiel par Gemini et
 prévient ton téléphone quand une alerte de sécurité tombe.
 
 - **Aujourd'hui** : les alertes d'abord (gravité, quoi faire, « Marquer traitée »), puis
@@ -48,8 +49,11 @@ serveur ni rien sur ton entreprise. Tout cela se règle dans Coolify et dans Exp
    ```
 
    Changer `APP_PASSWORD` déconnecte tous les appareils.
-6. **Health Check** : activé, chemin `/healthz`, port `8000`. Le serveur répond « ko »
-   si aucun passage n'a réussi depuis 14 heures ; Coolify le redémarre alors.
+6. **Health Check** : laisse celui de Coolify **désactivé**. L'image a son propre
+   contrôle (dans le `Dockerfile`), que Coolify utilise tout seul ; celui de Coolify
+   demanderait `curl`, absent de l'image, et ferait échouer chaque déploiement. Le message
+   « healthcheck needs curl or wget » du journal peut donc être ignoré. Le serveur répond
+   « ko » si aucun passage n'a réussi depuis 14 heures, et Docker le signale alors.
 7. **Notifications** de Coolify (e-mail, Discord, Telegram…) : active au moins les
    échecs de déploiement et de contrôle de santé.
 8. **Deploy**. Les déploiements suivants se font tout seuls à chaque `push` sur `main`

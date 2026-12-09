@@ -44,7 +44,17 @@ def _safe(text: str) -> str:
 
 
 def _numbered(alerts: list[Item], others: list[Item]) -> list[Item]:
-    return alerts + others[:max(0, MAX_ARTICLES - len(alerts))]
+    """Alerts, then the others taken in turn from each category, so a busy one cannot fill every place."""
+    room = max(0, MAX_ARTICLES - len(alerts))
+    queues: dict[str, list[Item]] = {}
+    for it in others:
+        queues.setdefault(it.category, []).append(it)
+    chosen: set[int] = set()
+    while len(chosen) < min(room, len(others)):
+        for queue in queues.values():
+            if queue and len(chosen) < room:
+                chosen.add(id(queue.pop(0)))
+    return alerts + [it for it in others if id(it) in chosen]  # keep the feed order
 
 
 def _followed(categories: list[dict]) -> list[dict]:
