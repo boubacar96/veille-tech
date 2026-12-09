@@ -1,0 +1,125 @@
+{
+ "alerts": [],
+ "sections": {
+  "securite": [
+   {
+    "title": "Anthropic blocks AI-assisted cryptanalysis amid fears of ECC weakness",
+    "summary": "Anthropic has introduced new safeguards and updated its usage policy to prevent its Claude AI models from developing new methods to break widely used cryptography, amid growing concerns over a reported weakness in elliptic curve cryptography (ECC). [...]",
+    "action": "",
+    "link": "https://www.bleepingcomputer.com/news/security/anthropic-blocks-ai-assisted-cryptanalysis-amid-fears-of-ecc-weakness/",
+    "source": "BleepingComputer"
+   },
+   {
+    "title": "AI-assisted hackers stole auth secrets in Apereo CAS attacks",
+    "summary": "A threat actor using an LLM-assisted attack framework compromised three organizations running Apereo Central Authentication Service (CAS), an open-source single sign-on (SSO) solution. [...]",
+    "action": "",
+    "link": "https://www.bleepingcomputer.com/news/security/ai-assisted-hackers-stole-auth-secrets-in-apereo-cas-attacks/",
+    "source": "BleepingComputer"
+   },
+   {
+    "title": "AGCO cyberattack disrupts manufacturing, delays customer orders",
+    "summary": "AGCO Corporation disclosed a cybersecurity incident affecting PTx, its precision agriculture technology business, disrupting manufacturing operations and delaying customer orders. [...]",
+    "action": "",
+    "link": "https://www.bleepingcomputer.com/news/security/agco-cyberattack-disrupts-manufacturing-delays-customer-orders/",
+    "source": "BleepingComputer"
+   }
+  ],
+  "systeme": [
+   {
+    "title": "Patch Tuesday – Décembre 2026 : 1 327 failles corrigées, mais pas la zero-day d’Exchange",
+    "summary": "Microsoft a corrigé 1 327 failles avec le Patch Tuesday de décembre 2026, dont 105 critiques. La zero-day d'Exchange reste sans correctif : voici le récap. Le post Patch Tuesday – Décembre 2026 : 1 327 failles corrigées, mais pas la zero-day d’Exchange a été publié sur IT-Connect .",
+    "action": "",
+    "link": "https://www.it-connect.fr/patch-tuesday-decembre-2026-recapitulatif/",
+    "source": "IT-Connect"
+   }
+  ],
+  "ia": [
+   {
+    "title": "SPECTER3: Embeddings for scientific search and patent retrieval",
+    "summary": "",
+    "action": "",
+    "link": "https://huggingface.co/blog/allenai/specter3",
+    "source": "Hugging Face"
+   },
+   {
+    "title": "En attendant Avengers: Doomsday, on vous résume Shang-Chi et la Légende des Dix Anneaux",
+    "summary": "À l’occasion de la sortie en salle, le 16 décembre 2026, d’Avengers: Doomsday, on vous résume les films et séries à voir absolument pour se préparer, dans notre calendrier de l’Avent dédié. Jour 8, c'est au tour de Shang-Chi, qui pourrait avoir un rôle important.",
+    "action": "",
+    "link": "https://www.numerama.com/pop-culture/2395697-en-attendant-avengers-doomsday-on-vous-resume-shang-chi-et-la-legende-des-dix-anneaux.html",
+    "source": "Numerama"
+   },
+   {
+    "title": "Harry Potter : l’ultime trailer de la série HBO est là avec le teasing de Voldemort",
+    "summary": "À un peu plus de deux semaines du lancement de la série Harry Potter, le jour de Noël sur HBO Max, la plateforme vient de dévoiler la bande-annonce finale de sa première saison. On peut y voir un (très petit) bout de Voldemort, avec la présence de sa main.",
+    "action": "",
+    "link": "https://www.numerama.com/pop-culture/2394971-harry-potter-lultime-trailer-de-la-serie-hbo-est-la.html",
+    "source": "Numerama"
+   }
+  ],
+  "dev": [
+   {
+    "title": "Secure your repository in two minutes with gh secure",
+    "summary": "Meet gh secure, a free command line extension that turns on the core security settings for a public repository in one pass. The post Secure your repository in two minutes with gh secure appeared first on The GitHub Blog .",
+    "action": "",
+    "link": "https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/",
+    "source": "GitHub Blog"
+   }
+  ],
+  "maintenance": [
+   {
+    "title": "CVE-2026-145696 Windows Host Guardian Service Tampering Vulnerability",
+    "summary": "Execution with unnecessary privileges in Windows Host Guardian Service allows an authorized attacker to perform tampering locally.",
+    "action": "",
+    "link": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145696",
+    "source": "Microsoft MSRC"
+   },
+   {
+    "title": "CVE-2026-145697 Windows Storage Information Disclosure Vulnerability",
+    "summary": "Out-of-bounds read in Windows Storage allows an authorized attacker to disclose information locally.",
+    "action": "",
+    "link": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145697",
+    "source": "Microsoft MSRC"
+   },
+   {
+    "title": "CVE-2026-145698 Windows Update Stack Elevation of Privilege Vulnerability",
+    "summary": "Use after free in Windows Update Stack allows an authorized attacker to elevate privileges locally.",
+    "action": "",
+    "link": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145698",
+    "source": "Microsoft MSRC"
+   }
+  ],
+  "mobile": [
+   {
+    "title": "Pixel 11 Pro XL’s lowest price ever now includes the 1TB model, too",
+    "summary": "With holiday sales in full swing, Google’s Pixel 11 Pro XL is down to its lowest price ever, and that now includes the 1TB model too. more…",
+    "action": "",
+    "link": "https://9to5google.com/2026/12/08/pixel-11-pro-xl-lowest-price/",
+    "source": "9to5Google"
+   },
+   {
+    "title": "Batman Arkham Shadow’s developer returns, plus 20 more announcements from the VR Games Showcase",
+    "summary": "The list includes names like Postal 2 VR, Guardians Planetfall, Hellsplit Labarinth, Two Point Hospital, FlatOut 4 VR, Gunman Contracts, Lumines Arise, and more. more…",
+    "action": "",
+    "link": "https://9to5google.com/2026/12/08/batman-arkham-shadows-developer-returns-plus-20-more-announcements-from-the-vr-games-showcase/",
+    "source": "9to5Google"
+   },
+   {
+    "title": "Galaxy S26 Ultra gets leather cases from Nomad, and there’s more to come",
+    "summary": "Nomad, maker of our favorite leather Pixel Watch band, just launched its first Android cases in years with new Galaxy S26 Ultra options, and says that this is “only the beginning.” more…",
+    "action": "",
+    "link": "https://9to5google.com/2026/12/08/galaxy-s26-ultra-gets-leather-cases-from-nomad-and-theres-more-to-come/",
+    "source": "9to5Google"
+   }
+  ]
+ },
+ "ai": false,
+ "date": "2026-12-09",
+ "generated_at": "2026-12-09T01:47:48+00:00",
+ "tip": {
+  "text": "Process Explorer et Autoruns de Sysinternals sont parfaits pour repérer un processus suspect ou un programme qui se lance au démarrage.",
+  "source_name": "Microsoft Learn — Sysinternals",
+  "source_url": "https://learn.microsoft.com/fr-fr/sysinternals/"
+ },
+ "failed_sources": [],
+ "warnings": []
+}
